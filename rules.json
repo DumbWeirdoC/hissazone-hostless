@@ -1,0 +1,27 @@
+{
+  "headline_tag": "#خبر",
+  "footer_link_label": "@HissAZone",
+  "footer_link_url": "https://t.me/HissAZone",
+  "source_labels": {},
+  "replacements": [
+    {
+      "old": "Follow us for more updates!",
+      "new": ""
+    }
+  ],
+  "drop_line_patterns": [
+    "^Advertisement:.*$"
+  ],
+  "collapse_blank_lines": true,
+  "remove_trailing_signatures": true,
+  "max_footer_lines": 4,
+  "tail_signature_patterns": [
+    "^📝\\s*[^\\n]{1,65}$",
+    "^✍\\s*[^\\n]{1,65}$",
+    "^👑\\s*[^\\n]{1,65}$",
+    "^📣\\s*@?[A-Za-z0-9_]{5,32}$",
+    "^📢\\s*@?[A-Za-z0-9_]{5,32}$",
+    "^@Fighter_Radar$"
+  ],
+  "footer_prefix": "🎃 یه زون برای همه‌چی! | "
+}

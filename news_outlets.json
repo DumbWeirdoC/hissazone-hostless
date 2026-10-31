@@ -1,0 +1,2472 @@
+[
+  {
+    "name": "The Times of Israel",
+    "aliases": [
+      "تایمز آف اسرائیل",
+      "تایمز آو اسرائیل",
+      "تایمز اسرائیل",
+      "تایمز اسرائیل نیوز"
+    ]
+  },
+  {
+    "name": "The Jerusalem Post",
+    "aliases": [
+      "اورشلیم پست",
+      "اورشلیم‌پست",
+      "جروزالم پست",
+      "جروزالم‌پست"
+    ]
+  },
+  {
+    "name": "Haaretz",
+    "aliases": [
+      "هاآرتز",
+      "هاآرتس",
+      "هاآرتس اسرائیل",
+      "هاآرتص",
+      "هاآرتص اسرائیل"
+    ]
+  },
+  {
+    "name": "Ynet",
+    "aliases": [
+      "ynet",
+      "وای نت",
+      "واینت",
+      "وای‌نت"
+    ]
+  },
+  {
+    "name": "Ynetnews",
+    "aliases": [
+      "وای نت نیوز",
+      "واینت نیوز",
+      "وای‌نت نیوز"
+    ]
+  },
+  {
+    "name": "Yedioth Ahronoth",
+    "aliases": [
+      "یدیعوت",
+      "یدیعوت آحارانوت",
+      "یدیعوت آحارونوت",
+      "یدیعوت آحرونوت"
+    ]
+  },
+  {
+    "name": "Israel Hayom",
+    "aliases": [
+      "اسرائیل هایوم",
+      "اسرائیل هیوم",
+      "اسراییل هیوم"
+    ]
+  },
+  {
+    "name": "N12",
+    "aliases": [
+      "ان 12",
+      "ان ۱۲",
+      "ان12"
+    ]
+  },
+  {
+    "name": "Channel 13 News",
+    "aliases": [
+      "شبکه 13 اسرائیل",
+      "شبکه ۱۳ اسرائیل",
+      "کانال 13 اسرائیل",
+      "کانال ۱۳ اسرائیل"
+    ]
+  },
+  {
+    "name": "Kan News",
+    "aliases": [
+      "رسانه کان",
+      "شبکه کان",
+      "کان اسرائیل",
+      "کان نیوز"
+    ]
+  },
+  {
+    "name": "Kan 11",
+    "aliases": [
+      "شبکه ۱۱ اسرائیل",
+      "کان 11",
+      "کان ۱۱"
+    ]
+  },
+  {
+    "name": "i24NEWS",
+    "aliases": [
+      "آی 24 نیوز",
+      "آی ۲۴ نیوز",
+      "آی24 نیوز",
+      "آی۲۴نیوز"
+    ]
+  },
+  {
+    "name": "Walla! News",
+    "aliases": [
+      "والا",
+      "والا نیوز",
+      "والا! نیوز",
+      "واللا نیوز"
+    ]
+  },
+  {
+    "name": "Maariv",
+    "aliases": [
+      "Ma'ariv",
+      "Maariv News",
+      "Ma’ariv",
+      "ماعرِیو",
+      "معاریب",
+      "معاریف",
+      "معاریو",
+      "معاریو اسرائیل",
+      "معاریو نیوز"
+    ]
+  },
+  {
+    "name": "Arutz Sheva",
+    "aliases": [
+      "آروتز شوا",
+      "شبکه هفت اسرائیل",
+      "عاروتس شوا",
+      "عاروتص شوا"
+    ]
+  },
+  {
+    "name": "Israel National News",
+    "aliases": [
+      "اخبار ملی اسرائیل",
+      "اسرائیل نشنال نیوز"
+    ]
+  },
+  {
+    "name": "Channel 14",
+    "aliases": [
+      "شبکه ۱۴ اسرائیل",
+      "کانال 14 اسرائیل",
+      "کانال ۱۴ اسرائیل"
+    ]
+  },
+  {
+    "name": "Makor Rishon",
+    "aliases": [
+      "ماکور ریشون",
+      "مکور ریشون"
+    ]
+  },
+  {
+    "name": "TheMarker",
+    "aliases": [
+      "د مارکر",
+      "مارکر اسرائیل"
+    ]
+  },
+  {
+    "name": "Globes",
+    "aliases": [
+      "گلوبز",
+      "گلوبس"
+    ]
+  },
+  {
+    "name": "Calcalist",
+    "aliases": [
+      "کالکالیست",
+      "کلکالیست"
+    ]
+  },
+  {
+    "name": "Mako",
+    "aliases": [
+      "ماکو",
+      "ماکو اسرائیل"
+    ]
+  },
+  {
+    "name": "+972 Magazine",
+    "aliases": [
+      "مجله +972",
+      "مجله 972",
+      "مجله ۹۷۲",
+      "پلاس ۹۷۲"
+    ]
+  },
+  {
+    "name": "Local Call",
+    "aliases": [
+      "لوکال کال",
+      "لوکال‌کال"
+    ]
+  },
+  {
+    "name": "Davar",
+    "aliases": [
+      "داوار",
+      "دَوار"
+    ]
+  },
+  {
+    "name": "Srugim",
+    "aliases": [
+      "سروگیم"
+    ]
+  },
+  {
+    "name": "Kikar HaShabbat",
+    "aliases": [
+      "کیکار هاشبات",
+      "کیکار هشبات"
+    ]
+  },
+  {
+    "name": "Behadrei Haredim",
+    "aliases": [
+      "بحدری حریدیم",
+      "بهدری حریدیم"
+    ]
+  },
+  {
+    "name": "Galei Tzahal",
+    "aliases": [
+      "رادیو ارتش اسرائیل",
+      "گالی تساهال"
+    ]
+  },
+  {
+    "name": "Jewish Telegraphic Agency (JTA)",
+    "aliases": [
+      "JTA",
+      "جی تی ای",
+      "خبرگزاری تلگرافی یهود"
+    ]
+  },
+  {
+    "name": "CNN",
+    "aliases": [
+      "سی ان ان",
+      "سی ان‌ان",
+      "سی‌ان ان",
+      "سی‌ان‌ان"
+    ]
+  },
+  {
+    "name": "Fox News",
+    "aliases": [
+      "فاکس نیوز",
+      "فاکس‌نیوز"
+    ]
+  },
+  {
+    "name": "ABC News",
+    "aliases": [
+      "ای بی سی نیوز",
+      "ای‌بی‌سی",
+      "ای‌بی‌سی نیوز"
+    ]
+  },
+  {
+    "name": "NBC News",
+    "aliases": [
+      "ان بی سی",
+      "ان بی سی نیوز",
+      "ان‌بی‌سی نیوز"
+    ]
+  },
+  {
+    "name": "CBS News",
+    "aliases": [
+      "CBS",
+      "سی بی اس",
+      "سی بی اس نیوز",
+      "سی‌بی‌اس",
+      "سی‌بی‌اس نیوز"
+    ]
+  },
+  {
+    "name": "MS NOW",
+    "aliases": [
+      "ام اس ان او دبلیو",
+      "ام اس ناو",
+      "ام‌اس‌ناو"
+    ]
+  },
+  {
+    "name": "PBS NewsHour",
+    "aliases": [
+      "پی بی اس",
+      "پی بی اس نیوزآور",
+      "پی‌بی‌اس"
+    ]
+  },
+  {
+    "name": "NPR",
+    "aliases": [
+      "ان پی آر",
+      "ان‌پی‌آر"
+    ]
+  },
+  {
+    "name": "C-SPAN",
+    "aliases": [
+      "سی اسپن",
+      "سی‌اسپن"
+    ]
+  },
+  {
+    "name": "NewsNation",
+    "aliases": [
+      "نیوز نیشن",
+      "نیوزنیشن"
+    ]
+  },
+  {
+    "name": "Newsmax",
+    "aliases": [
+      "نیوز مکس",
+      "نیوزمکس"
+    ]
+  },
+  {
+    "name": "One America News Network (OANN)",
+    "aliases": [
+      "OANN",
+      "او ای ان ان",
+      "وان آمریکا نیوز"
+    ]
+  },
+  {
+    "name": "The New York Times",
+    "aliases": [
+      "نیو یورک تایمز",
+      "نیویورک تایمز",
+      "نیویورک‌تایمز"
+    ]
+  },
+  {
+    "name": "The Washington Post",
+    "aliases": [
+      "واشنگتن پست",
+      "واشنگتن‌پست"
+    ]
+  },
+  {
+    "name": "The Wall Street Journal",
+    "aliases": [
+      "WSJ",
+      "وال استریت جورنال",
+      "وال استریت ژورنال",
+      "وال‌استریت ژورنال",
+      "وال‌استریت‌ژورنال"
+    ]
+  },
+  {
+    "name": "USA Today",
+    "aliases": [
+      "یو اس ای تودی",
+      "یو‌اس‌ای تودی"
+    ]
+  },
+  {
+    "name": "The New York Post",
+    "aliases": [
+      "نیو یورک پست",
+      "نیویورک پست"
+    ]
+  },
+  {
+    "name": "Los Angeles Times",
+    "aliases": [
+      "لس آنجلس تایمز",
+      "لس‌آنجلس تایمز"
+    ]
+  },
+  {
+    "name": "The Boston Globe",
+    "aliases": [
+      "بوستون گلوب",
+      "بُستون گلوب"
+    ]
+  },
+  {
+    "name": "Chicago Tribune",
+    "aliases": [
+      "شیکاگو تریبیون"
+    ]
+  },
+  {
+    "name": "The Washington Times",
+    "aliases": [
+      "واشنگتن تایمز"
+    ]
+  },
+  {
+    "name": "The Washington Examiner",
+    "aliases": [
+      "واشنگتن اگزماینر",
+      "واشنگتن اگزمینر"
+    ]
+  },
+  {
+    "name": "The Hill",
+    "aliases": [
+      "د هیل",
+      "نشریه هیل",
+      "هیل",
+      "پایگاه هیل"
+    ]
+  },
+  {
+    "name": "Politico",
+    "aliases": [
+      "پالیتیکو",
+      "پولیتیکو"
+    ]
+  },
+  {
+    "name": "Axios",
+    "aliases": [
+      "آکسیوس",
+      "آکسیوس نیوز",
+      "اکسیوس",
+      "اکسیوس نیوز"
+    ]
+  },
+  {
+    "name": "Bloomberg News",
+    "aliases": [
+      "بلومبرگ",
+      "بلومبرگ نیوز"
+    ]
+  },
+  {
+    "name": "Bloomberg Government",
+    "aliases": [
+      "بلومبرگ دولت",
+      "بلومبرگ گاورمنت"
+    ]
+  },
+  {
+    "name": "The Atlantic",
+    "aliases": [
+      "آتلانتیک",
+      "آتلانتیک ماهنامه"
+    ]
+  },
+  {
+    "name": "TIME",
+    "aliases": [
+      "تایم",
+      "مجله تایم"
+    ]
+  },
+  {
+    "name": "Newsweek",
+    "aliases": [
+      "نیوز ویک",
+      "نیوزویک"
+    ]
+  },
+  {
+    "name": "The New Yorker",
+    "aliases": [
+      "نیو یورکر",
+      "نیویورکر"
+    ]
+  },
+  {
+    "name": "The Economist",
+    "aliases": [
+      "اکونومیست",
+      "اکونومیست انگلیس"
+    ]
+  },
+  {
+    "name": "The Nation",
+    "aliases": [
+      "د نیشن",
+      "مجله نیشن"
+    ]
+  },
+  {
+    "name": "The New Republic",
+    "aliases": [
+      "نیو ریپابلیک"
+    ]
+  },
+  {
+    "name": "National Review",
+    "aliases": [
+      "نشنال ریویو",
+      "نشنال ریویو آمریکا"
+    ]
+  },
+  {
+    "name": "The American Conservative",
+    "aliases": [
+      "آمریکن کانسرواتیو",
+      "آمریکن کنسرواتیو"
+    ]
+  },
+  {
+    "name": "The Federalist",
+    "aliases": [
+      "فدرالیست",
+      "فدرالیست آمریکا"
+    ]
+  },
+  {
+    "name": "The Daily Wire",
+    "aliases": [
+      "دیلی وایر",
+      "دیلی‌وایر"
+    ]
+  },
+  {
+    "name": "Breitbart News",
+    "aliases": [
+      "بریت بارت",
+      "بریتبارت",
+      "بریتبارت نیوز"
+    ]
+  },
+  {
+    "name": "The Daily Caller",
+    "aliases": [
+      "دیلی کالر"
+    ]
+  },
+  {
+    "name": "The Daily Beast",
+    "aliases": [
+      "دیلی بیست"
+    ]
+  },
+  {
+    "name": "HuffPost",
+    "aliases": [
+      "هاف پست",
+      "هافینگتون پست"
+    ]
+  },
+  {
+    "name": "Mother Jones",
+    "aliases": [
+      "مادر جونز"
+    ]
+  },
+  {
+    "name": "The Intercept",
+    "aliases": [
+      "اینترسپت",
+      "د اینترسپت"
+    ]
+  },
+  {
+    "name": "ProPublica",
+    "aliases": [
+      "پروپابلیکا"
+    ]
+  },
+  {
+    "name": "Semafor",
+    "aliases": [
+      "سمافور",
+      "سمافُر"
+    ]
+  },
+  {
+    "name": "NOTUS",
+    "aliases": [
+      "نوتوس"
+    ]
+  },
+  {
+    "name": "Roll Call",
+    "aliases": [
+      "رول کال"
+    ]
+  },
+  {
+    "name": "The Bulwark",
+    "aliases": [
+      "بولوارک",
+      "بولورک"
+    ]
+  },
+  {
+    "name": "The Dispatch",
+    "aliases": [
+      "دی دیسپچ",
+      "دیسپچ"
+    ]
+  },
+  {
+    "name": "The Free Press",
+    "aliases": [
+      "فری پرس",
+      "فری‌پرس"
+    ]
+  },
+  {
+    "name": "RealClearPolitics",
+    "aliases": [
+      "ریل کلیر پالیتیکس",
+      "ریل کلیر پولیتیکس"
+    ]
+  },
+  {
+    "name": "The Christian Science Monitor",
+    "aliases": [
+      "کریستین ساینس مانیتور"
+    ]
+  },
+  {
+    "name": "Forbes",
+    "aliases": [
+      "فوربز",
+      "فوربس"
+    ]
+  },
+  {
+    "name": "CNBC",
+    "aliases": [
+      "سی ان بی سی",
+      "سی‌ان‌بی‌سی"
+    ]
+  },
+  {
+    "name": "Fox Business",
+    "aliases": [
+      "فاکس بیزنس",
+      "فاکس بیزینس"
+    ]
+  },
+  {
+    "name": "Business Insider",
+    "aliases": [
+      "بیزنس اینسایدر",
+      "بیزینس اینسایدر"
+    ]
+  },
+  {
+    "name": "Yahoo News",
+    "aliases": [
+      "یاهو خبر",
+      "یاهو نیوز"
+    ]
+  },
+  {
+    "name": "The Center Square",
+    "aliases": [
+      "سنتر اسکوئر",
+      "سنتر اسکویر"
+    ]
+  },
+  {
+    "name": "The Texas Tribune",
+    "aliases": [
+      "تگزاس تریبیون"
+    ]
+  },
+  {
+    "name": "The Marshall Project",
+    "aliases": [
+      "مارشال پراجکت",
+      "مارشال پروجکت"
+    ]
+  },
+  {
+    "name": "Reuters",
+    "aliases": [
+      "رویتر",
+      "رویترز"
+    ]
+  },
+  {
+    "name": "Associated Press (AP)",
+    "aliases": [
+      "AP",
+      "آسوشیتد پرس",
+      "آسوشیتدپرس",
+      "آسوشیتد‌پرس",
+      "ای پی"
+    ]
+  },
+  {
+    "name": "Agence France-Presse (AFP)",
+    "aliases": [
+      "AFP",
+      "ای اف پی",
+      "خبرگزاری فرانسه",
+      "فرانس پرس",
+      "فرانس‌پرس"
+    ]
+  },
+  {
+    "name": "United Press International (UPI)",
+    "aliases": [
+      "UPI",
+      "یو پی آی",
+      "یونایتد پرس اینترنشنال"
+    ]
+  },
+  {
+    "name": "Deutsche Presse-Agentur (DPA)",
+    "aliases": [
+      "DPA",
+      "خبرگزاری آلمان",
+      "دویچه پرس آژانتور",
+      "دی پی ای"
+    ]
+  },
+  {
+    "name": "Agencia EFE",
+    "aliases": [
+      "EFE",
+      "افه",
+      "افه اسپانیا"
+    ]
+  },
+  {
+    "name": "ANSA",
+    "aliases": [
+      "آنسا",
+      "آنسا ایتالیا"
+    ]
+  },
+  {
+    "name": "PA Media",
+    "aliases": [
+      "پی ای مدیا"
+    ]
+  },
+  {
+    "name": "Dow Jones Newswires",
+    "aliases": [
+      "داو جونز",
+      "داو جونز نیوزوایرز",
+      "داوجونز"
+    ]
+  },
+  {
+    "name": "Anadolu Agency",
+    "aliases": [
+      "آناتولی",
+      "آنادولو",
+      "خبرگزاری آناتولی"
+    ]
+  },
+  {
+    "name": "Xinhua News Agency",
+    "aliases": [
+      "خبرگزاری شینهوا",
+      "شین هوا",
+      "شینهوا"
+    ]
+  },
+  {
+    "name": "TASS",
+    "aliases": [
+      "تاس",
+      "خبرگزاری تاس"
+    ]
+  },
+  {
+    "name": "Interfax",
+    "aliases": [
+      "اینتر فاکس",
+      "اینترفاکس"
+    ]
+  },
+  {
+    "name": "RIA Novosti",
+    "aliases": [
+      "ریا نووستی",
+      "ریانووستی"
+    ]
+  },
+  {
+    "name": "Sputnik",
+    "aliases": [
+      "اسپوتنیک",
+      "خبرگزاری اسپوتنیک"
+    ]
+  },
+  {
+    "name": "Kyodo News",
+    "aliases": [
+      "کیودو",
+      "کیودو نیوز"
+    ]
+  },
+  {
+    "name": "Jiji Press",
+    "aliases": [
+      "جیجی پرس",
+      "خبرگزاری جیجی"
+    ]
+  },
+  {
+    "name": "Yonhap News Agency",
+    "aliases": [
+      "یون هاپ",
+      "یونهاپ"
+    ]
+  },
+  {
+    "name": "Press Trust of India (PTI)",
+    "aliases": [
+      "PTI",
+      "پرس تراست آو ایندیا",
+      "پی تی آی"
+    ]
+  },
+  {
+    "name": "Asian News International (ANI)",
+    "aliases": [
+      "ANI",
+      "ای ان آی",
+      "ایشیان نیوز اینترنشنال"
+    ]
+  },
+  {
+    "name": "Australian Associated Press (AAP)",
+    "aliases": [
+      "AAP",
+      "ای ای پی استرالیا"
+    ]
+  },
+  {
+    "name": "The Canadian Press",
+    "aliases": [
+      "خبرگزاری کانادا",
+      "کانادین پرس",
+      "کندین پرس"
+    ]
+  },
+  {
+    "name": "Inter Press Service (IPS)",
+    "aliases": [
+      "IPS",
+      "آی پی اس",
+      "اینتر پرس سرویس"
+    ]
+  },
+  {
+    "name": "UN News",
+    "aliases": [
+      "اخبار سازمان ملل",
+      "یو ان نیوز"
+    ]
+  },
+  {
+    "name": "BNO News",
+    "aliases": [
+      "بی ان او نیوز",
+      "بی‌ان‌او"
+    ]
+  },
+  {
+    "name": "BBC News",
+    "aliases": [
+      "بی بی سی",
+      "بی بی سی نیوز",
+      "بی‌بی‌سی"
+    ]
+  },
+  {
+    "name": "BBC World Service",
+    "aliases": [
+      "بی بی سی ورلد سرویس",
+      "سرویس جهانی بی بی سی"
+    ]
+  },
+  {
+    "name": "Sky News",
+    "aliases": [
+      "اسکای نیوز",
+      "اسکای‌نیوز"
+    ]
+  },
+  {
+    "name": "ITV News",
+    "aliases": [
+      "آی تی وی نیوز",
+      "آی‌تی‌وی نیوز"
+    ]
+  },
+  {
+    "name": "Channel 4 News",
+    "aliases": [
+      "شبکه چهار بریتانیا",
+      "چنل فور نیوز",
+      "کانال ۴ نیوز"
+    ]
+  },
+  {
+    "name": "The Guardian",
+    "aliases": [
+      "روزنامه گاردین",
+      "گاردین"
+    ]
+  },
+  {
+    "name": "Financial Times",
+    "aliases": [
+      "فایننشال تایمز",
+      "فایننشال‌تایمز",
+      "فایننشیال تایمز",
+      "فایننشنال تایمز"
+    ]
+  },
+  {
+    "name": "The Telegraph",
+    "aliases": [
+      "تلگراف",
+      "دیلی تلگراف",
+      "روزنامه تلگراف"
+    ]
+  },
+  {
+    "name": "The Times",
+    "aliases": [
+      "تایمز بریتانیا",
+      "تایمز لندن",
+      "روزنامه تایمز"
+    ]
+  },
+  {
+    "name": "The Independent",
+    "aliases": [
+      "ایندیپندنت",
+      "ایندیپندنت انگلیس",
+      "ایندیپندنت فارسی"
+    ]
+  },
+  {
+    "name": "The Spectator",
+    "aliases": [
+      "اسپکتاتور",
+      "اسپکتیتور"
+    ]
+  },
+  {
+    "name": "The New Statesman",
+    "aliases": [
+      "نیو استیتزمن",
+      "نیو استیتسمن"
+    ]
+  },
+  {
+    "name": "Daily Mail",
+    "aliases": [
+      "دیلی میل",
+      "دیلی‌میل"
+    ]
+  },
+  {
+    "name": "GB News",
+    "aliases": [
+      "جی بی نیوز",
+      "جی‌بی‌نیوز"
+    ]
+  },
+  {
+    "name": "LBC",
+    "aliases": [
+      "ال بی سی",
+      "ال‌بی‌سی"
+    ]
+  },
+  {
+    "name": "Euronews",
+    "aliases": [
+      "یورو نیوز",
+      "یورونیوز"
+    ]
+  },
+  {
+    "name": "Deutsche Welle (DW)",
+    "aliases": [
+      "DW",
+      "دویچه وله",
+      "دویچه‌وله",
+      "دی دبلیو"
+    ]
+  },
+  {
+    "name": "France 24",
+    "aliases": [
+      "فرانس بیست و چهار",
+      "فرانس ۲۴",
+      "فرانس24"
+    ]
+  },
+  {
+    "name": "Radio France Internationale (RFI)",
+    "aliases": [
+      "RFI",
+      "ار اف آی",
+      "رادیو بین المللی فرانسه"
+    ]
+  },
+  {
+    "name": "Franceinfo",
+    "aliases": [
+      "فرانس اینفو",
+      "فرانس‌اینفو"
+    ]
+  },
+  {
+    "name": "BFMTV",
+    "aliases": [
+      "بی اف ام تی وی",
+      "بی‌اف‌ام‌تی‌وی"
+    ]
+  },
+  {
+    "name": "Le Monde",
+    "aliases": [
+      "لو موند",
+      "لوموند"
+    ]
+  },
+  {
+    "name": "Le Figaro",
+    "aliases": [
+      "لو فیگارو",
+      "لوفیگارو"
+    ]
+  },
+  {
+    "name": "Libération",
+    "aliases": [
+      "لیبراسیون",
+      "لیبراسیُون"
+    ]
+  },
+  {
+    "name": "Mediapart",
+    "aliases": [
+      "مدیا پارت",
+      "مدیاپارت"
+    ]
+  },
+  {
+    "name": "Der Spiegel",
+    "aliases": [
+      "اشپیگل",
+      "اشپیگل آلمان"
+    ]
+  },
+  {
+    "name": "Die Zeit",
+    "aliases": [
+      "دی سایت",
+      "دیتسایت"
+    ]
+  },
+  {
+    "name": "Die Welt",
+    "aliases": [
+      "دی ولت",
+      "دی‌ولت"
+    ]
+  },
+  {
+    "name": "Frankfurter Allgemeine Zeitung (FAZ)",
+    "aliases": [
+      "FAZ",
+      "فاز",
+      "فرانکفورتر آلگماینه"
+    ]
+  },
+  {
+    "name": "Süddeutsche Zeitung",
+    "aliases": [
+      "زوددویچه",
+      "زوددویچه تسایتونگ"
+    ]
+  },
+  {
+    "name": "Tagesschau",
+    "aliases": [
+      "تاگس شاو",
+      "تاگسشاو"
+    ]
+  },
+  {
+    "name": "ZDFheute",
+    "aliases": [
+      "ZDF",
+      "زد دی اف",
+      "زد دی اف هویته"
+    ]
+  },
+  {
+    "name": "Bild",
+    "aliases": [
+      "بیلد",
+      "بیلد آلمان"
+    ]
+  },
+  {
+    "name": "n-tv",
+    "aliases": [
+      "ان تی وی آلمان",
+      "ان‌تی‌وی آلمان"
+    ]
+  },
+  {
+    "name": "Politico Europe",
+    "aliases": [
+      "پالیتیکو اروپا",
+      "پولیتیکو اروپا"
+    ]
+  },
+  {
+    "name": "EURACTIV",
+    "aliases": [
+      "یور اکتیو",
+      "یوراکتیو"
+    ]
+  },
+  {
+    "name": "EUobserver",
+    "aliases": [
+      "ای یو آبزرور",
+      "ای یو ابزرور"
+    ]
+  },
+  {
+    "name": "The Brussels Times",
+    "aliases": [
+      "بروکسل تایمز"
+    ]
+  },
+  {
+    "name": "El País",
+    "aliases": [
+      "ال پائیس",
+      "ال پاییس"
+    ]
+  },
+  {
+    "name": "El Mundo",
+    "aliases": [
+      "ال موندو",
+      "الموندو"
+    ]
+  },
+  {
+    "name": "La Vanguardia",
+    "aliases": [
+      "لا وانگواردیا",
+      "لا ونگواردیا"
+    ]
+  },
+  {
+    "name": "El Confidencial",
+    "aliases": [
+      "ال کنفیدنسیال",
+      "ال کنفیدنسیال اسپانیا"
+    ]
+  },
+  {
+    "name": "RTVE Noticias",
+    "aliases": [
+      "آر تی وی ای",
+      "آرتی وی ای",
+      "آرتی‌وی‌ای"
+    ]
+  },
+  {
+    "name": "La Repubblica",
+    "aliases": [
+      "لا رپابلیکا",
+      "لا رپوبلیکا"
+    ]
+  },
+  {
+    "name": "Corriere della Sera",
+    "aliases": [
+      "کوریره دلاسرا",
+      "کورییره دلا سرا"
+    ]
+  },
+  {
+    "name": "Rai News 24",
+    "aliases": [
+      "رای نیوز",
+      "رای نیوز ۲۴"
+    ]
+  },
+  {
+    "name": "Sky TG24",
+    "aliases": [
+      "اسکای تی جی ۲۴",
+      "اسکای تی جی24"
+    ]
+  },
+  {
+    "name": "NOS Nieuws",
+    "aliases": [
+      "ان او اس",
+      "ان او اس نیوز"
+    ]
+  },
+  {
+    "name": "NRC",
+    "aliases": [
+      "ان آر سی هلند",
+      "ان‌آر‌سی"
+    ]
+  },
+  {
+    "name": "De Telegraaf",
+    "aliases": [
+      "تلگراف هلند",
+      "ده تلگراف"
+    ]
+  },
+  {
+    "name": "VRT NWS",
+    "aliases": [
+      "وی آر تی",
+      "وی‌آر‌تی"
+    ]
+  },
+  {
+    "name": "RTBF",
+    "aliases": [
+      "آر تی بی اف",
+      "آر‌تی‌بی‌اف"
+    ]
+  },
+  {
+    "name": "Le Soir",
+    "aliases": [
+      "لو سوآر",
+      "لوسوار"
+    ]
+  },
+  {
+    "name": "TVP World",
+    "aliases": [
+      "تی وی پی ورلد",
+      "تی‌وی‌پی"
+    ]
+  },
+  {
+    "name": "PAP",
+    "aliases": [
+      "خبرگزاری لهستان",
+      "پاپ لهستان"
+    ]
+  },
+  {
+    "name": "Rzeczpospolita",
+    "aliases": [
+      "ژچ پوسپولیتا",
+      "ژچپوسپولیتا"
+    ]
+  },
+  {
+    "name": "The Kyiv Independent",
+    "aliases": [
+      "کیف ایندیپندنت",
+      "کی‌یف ایندیپندنت"
+    ]
+  },
+  {
+    "name": "Kyiv Post",
+    "aliases": [
+      "کیف پست",
+      "کی‌یف پست"
+    ]
+  },
+  {
+    "name": "Ukrinform",
+    "aliases": [
+      "اوکراینفورم",
+      "اوکرینفورم"
+    ]
+  },
+  {
+    "name": "Ukrainska Pravda",
+    "aliases": [
+      "اوکراینسکا پراودا"
+    ]
+  },
+  {
+    "name": "Hromadske",
+    "aliases": [
+      "هرومادسکه"
+    ]
+  },
+  {
+    "name": "Meduza",
+    "aliases": [
+      "مدوزا",
+      "مدوزا روسیه"
+    ]
+  },
+  {
+    "name": "The Moscow Times",
+    "aliases": [
+      "مسکو تایمز",
+      "مسکو‌تایمز"
+    ]
+  },
+  {
+    "name": "Novaya Gazeta Europe",
+    "aliases": [
+      "نوایا گازتا اروپا",
+      "نووایا گازتا"
+    ]
+  },
+  {
+    "name": "Kommersant",
+    "aliases": [
+      "کامرسانت",
+      "کومرسانت"
+    ]
+  },
+  {
+    "name": "RBC",
+    "aliases": [
+      "آر بی سی روسیه",
+      "آربی‌سی روسیه"
+    ]
+  },
+  {
+    "name": "RT",
+    "aliases": [
+      "آر تی",
+      "راشا تودی",
+      "روسیه امروز"
+    ]
+  },
+  {
+    "name": "Bellingcat",
+    "aliases": [
+      "بلینگ کت",
+      "بلینگکت"
+    ]
+  },
+  {
+    "name": "Al Jazeera",
+    "aliases": [
+      "الجزیره",
+      "الجزیره عربی"
+    ]
+  },
+  {
+    "name": "Al Jazeera English",
+    "aliases": [
+      "الجزیره انگلیسی",
+      "الجزیره اینگلیش"
+    ]
+  },
+  {
+    "name": "Al Arabiya",
+    "aliases": [
+      "العربیه",
+      "العربیه عربی"
+    ]
+  },
+  {
+    "name": "Al Arabiya English",
+    "aliases": [
+      "العربیه انگلیسی"
+    ]
+  },
+  {
+    "name": "Al Hadath",
+    "aliases": [
+      "الحدث",
+      "الحدیث عربی"
+    ]
+  },
+  {
+    "name": "Asharq News",
+    "aliases": [
+      "اخبار الشرق",
+      "الشرق نیوز"
+    ]
+  },
+  {
+    "name": "Asharq Al-Awsat",
+    "aliases": [
+      "الشرق الاوسط",
+      "الشرق‌الاوسط"
+    ]
+  },
+  {
+    "name": "Arab News",
+    "aliases": [
+      "عرب نیوز",
+      "عرب‌نیوز"
+    ]
+  },
+  {
+    "name": "The National",
+    "aliases": [
+      "نشنال ابوظبی",
+      "نشنال امارات"
+    ]
+  },
+  {
+    "name": "Middle East Eye",
+    "aliases": [
+      "میدل ایست آی",
+      "میدل‌ایست‌آی"
+    ]
+  },
+  {
+    "name": "Middle East Monitor",
+    "aliases": [
+      "میدل ایست مانیتور",
+      "میدل‌ایست‌مانیتور"
+    ]
+  },
+  {
+    "name": "The New Arab",
+    "aliases": [
+      "العربی الجدید",
+      "نیو عرب"
+    ]
+  },
+  {
+    "name": "Al-Monitor",
+    "aliases": [
+      "ال مانیتور",
+      "المانیتور",
+      "المونیتور"
+    ]
+  },
+  {
+    "name": "Al-Ahram",
+    "aliases": [
+      "الاهرام",
+      "الاهرام مصر"
+    ]
+  },
+  {
+    "name": "Ahram Online",
+    "aliases": [
+      "اهرام آنلاین"
+    ]
+  },
+  {
+    "name": "Middle East News Agency (MENA)",
+    "aliases": [
+      "MENA",
+      "خبرگزاری خاورمیانه مصر",
+      "منا مصر"
+    ]
+  },
+  {
+    "name": "TRT World",
+    "aliases": [
+      "تی آر تی ورلد",
+      "تی‌آر‌تی ورلد"
+    ]
+  },
+  {
+    "name": "TRT Haber",
+    "aliases": [
+      "تی آر تی خبر",
+      "تی‌آر‌تی خبر"
+    ]
+  },
+  {
+    "name": "Daily Sabah",
+    "aliases": [
+      "دیلی صباح",
+      "دیلی‌صباح"
+    ]
+  },
+  {
+    "name": "Hürriyet Daily News",
+    "aliases": [
+      "حریت",
+      "حریت دیلی نیوز"
+    ]
+  },
+  {
+    "name": "CNN Türk",
+    "aliases": [
+      "سی ان ان ترک",
+      "سی‌ان‌ان ترک"
+    ]
+  },
+  {
+    "name": "NTV Türkiye",
+    "aliases": [
+      "ان تی وی ترکیه",
+      "ان‌تی‌وی ترکیه"
+    ]
+  },
+  {
+    "name": "HaberTürk",
+    "aliases": [
+      "هابر ترک",
+      "هابرتورک"
+    ]
+  },
+  {
+    "name": "IRNA",
+    "aliases": [
+      "ایرنا",
+      "خبرگزاری ایرنا"
+    ]
+  },
+  {
+    "name": "ISNA",
+    "aliases": [
+      "ایسنا",
+      "خبرگزاری ایسنا"
+    ]
+  },
+  {
+    "name": "Tasnim News Agency",
+    "aliases": [
+      "تسنیم",
+      "خبرگزاری تسنیم"
+    ]
+  },
+  {
+    "name": "Fars News Agency",
+    "aliases": [
+      "خبرگزاری فارس",
+      "فارس",
+      "فارس نیوز"
+    ]
+  },
+  {
+    "name": "Mehr News Agency",
+    "aliases": [
+      "خبرگزاری مهر",
+      "مهر"
+    ]
+  },
+  {
+    "name": "Press TV",
+    "aliases": [
+      "پرس تی وی",
+      "پرس‌تی‌وی"
+    ]
+  },
+  {
+    "name": "Tehran Times",
+    "aliases": [
+      "تهران تایمز",
+      "تهران‌تایمز"
+    ]
+  },
+  {
+    "name": "Rudaw",
+    "aliases": [
+      "روداو",
+      "رووداو"
+    ]
+  },
+  {
+    "name": "Kurdistan24",
+    "aliases": [
+      "کردستان 24",
+      "کردستان ۲۴",
+      "کردستان24"
+    ]
+  },
+  {
+    "name": "Shafaq News",
+    "aliases": [
+      "شفق نیوز",
+      "شفق‌نیوز"
+    ]
+  },
+  {
+    "name": "Iraqi News Agency",
+    "aliases": [
+      "خبرگزاری عراق",
+      "واع عراق"
+    ]
+  },
+  {
+    "name": "National Iraqi News Agency",
+    "aliases": [
+      "خبرگزاری ملی عراق"
+    ]
+  },
+  {
+    "name": "Saudi Press Agency (SPA)",
+    "aliases": [
+      "SPA",
+      "خبرگزاری عربستان",
+      "واس عربستان"
+    ]
+  },
+  {
+    "name": "Qatar News Agency (QNA)",
+    "aliases": [
+      "QNA",
+      "خبرگزاری قطر",
+      "قنا قطر"
+    ]
+  },
+  {
+    "name": "Emirates News Agency (WAM)",
+    "aliases": [
+      "WAM",
+      "خبرگزاری امارات",
+      "وام"
+    ]
+  },
+  {
+    "name": "Jordan News Agency (PETRA)",
+    "aliases": [
+      "PETRA",
+      "خبرگزاری پترا",
+      "پترا اردن"
+    ]
+  },
+  {
+    "name": "The Jordan Times",
+    "aliases": [
+      "اردن تایمز",
+      "جردن تایمز"
+    ]
+  },
+  {
+    "name": "Oman News Agency",
+    "aliases": [
+      "خبرگزاری عمان"
+    ]
+  },
+  {
+    "name": "Lebanon National News Agency (NNA)",
+    "aliases": [
+      "NNA",
+      "ان ان ای لبنان",
+      "خبرگزاری ملی لبنان"
+    ]
+  },
+  {
+    "name": "L'Orient Today",
+    "aliases": [
+      "لوریان تودی",
+      "لورینت تودی"
+    ]
+  },
+  {
+    "name": "Al Mayadeen",
+    "aliases": [
+      "المیادین"
+    ]
+  },
+  {
+    "name": "Syrian Arab News Agency (SANA)",
+    "aliases": [
+      "SANA",
+      "خبرگزاری سوریه",
+      "سانا"
+    ]
+  },
+  {
+    "name": "NHK World-Japan",
+    "aliases": [
+      "ان اچ کی",
+      "ان اچ کی ژاپن",
+      "ان‌اچ‌کی"
+    ]
+  },
+  {
+    "name": "The Asahi Shimbun",
+    "aliases": [
+      "آساهی",
+      "آساهی شیمبون"
+    ]
+  },
+  {
+    "name": "The Yomiuri Shimbun",
+    "aliases": [
+      "یومیوری",
+      "یومیوری شیمبون"
+    ]
+  },
+  {
+    "name": "The Mainichi Shimbun",
+    "aliases": [
+      "ماینیچی",
+      "ماینیچی شیمبون"
+    ]
+  },
+  {
+    "name": "Nikkei Asia",
+    "aliases": [
+      "نیکی آسیا",
+      "نیکی ژاپن"
+    ]
+  },
+  {
+    "name": "The Japan Times",
+    "aliases": [
+      "جاپان تایمز",
+      "ژاپن تایمز"
+    ]
+  },
+  {
+    "name": "South China Morning Post",
+    "aliases": [
+      "ساوت چاینا",
+      "ساوت چاینا مورنینگ پست"
+    ]
+  },
+  {
+    "name": "China Daily",
+    "aliases": [
+      "چاینا دیلی",
+      "چاینا‌دیلی"
+    ]
+  },
+  {
+    "name": "Global Times",
+    "aliases": [
+      "گلوبال تایمز",
+      "گلوبال‌تایمز"
+    ]
+  },
+  {
+    "name": "CGTN",
+    "aliases": [
+      "سی جی تی ان",
+      "سی‌جی‌تی‌ان"
+    ]
+  },
+  {
+    "name": "CCTV News",
+    "aliases": [
+      "سی سی تی وی",
+      "سی‌سی‌تی‌وی"
+    ]
+  },
+  {
+    "name": "China News Service",
+    "aliases": [
+      "چاینا نیوز سرویس"
+    ]
+  },
+  {
+    "name": "Channel NewsAsia (CNA)",
+    "aliases": [
+      "CNA",
+      "سی ان ای",
+      "چنل نیوز آسیا",
+      "چنل نیوزآسیا"
+    ]
+  },
+  {
+    "name": "The Straits Times",
+    "aliases": [
+      "استریتس تایمز",
+      "استریتس‌تایمز"
+    ]
+  },
+  {
+    "name": "The Korea Herald",
+    "aliases": [
+      "کره هرالد",
+      "کوریا هرالد"
+    ]
+  },
+  {
+    "name": "The Korea Times",
+    "aliases": [
+      "کره تایمز",
+      "کوریا تایمز"
+    ]
+  },
+  {
+    "name": "The Hankyoreh",
+    "aliases": [
+      "هانکیوره",
+      "هانکیوره کره"
+    ]
+  },
+  {
+    "name": "Korea JoongAng Daily",
+    "aliases": [
+      "جونگ آنگ دیلی",
+      "کوریا جونگانگ دیلی"
+    ]
+  },
+  {
+    "name": "Korean Central News Agency (KCNA)",
+    "aliases": [
+      "KCNA",
+      "خبرگزاری مرکزی کره",
+      "کی سی ان ای"
+    ]
+  },
+  {
+    "name": "The Hindu",
+    "aliases": [
+      "روزنامه هندو",
+      "هندو"
+    ]
+  },
+  {
+    "name": "The Indian Express",
+    "aliases": [
+      "ایندین اکسپرس",
+      "ایندین‌اکسپرس"
+    ]
+  },
+  {
+    "name": "Hindustan Times",
+    "aliases": [
+      "هندوستان تایمز"
+    ]
+  },
+  {
+    "name": "The Times of India",
+    "aliases": [
+      "تایمز آو ایندیا",
+      "تایمز هند"
+    ]
+  },
+  {
+    "name": "India Today",
+    "aliases": [
+      "ایندیا تودی"
+    ]
+  },
+  {
+    "name": "NDTV",
+    "aliases": [
+      "ان دی تی وی",
+      "ان‌دی‌تی‌وی"
+    ]
+  },
+  {
+    "name": "WION",
+    "aliases": [
+      "وایون",
+      "ویون"
+    ]
+  },
+  {
+    "name": "Firstpost",
+    "aliases": [
+      "فرست پست",
+      "فرست‌پست"
+    ]
+  },
+  {
+    "name": "The Wire India",
+    "aliases": [
+      "د وایر هند",
+      "وایر هند"
+    ]
+  },
+  {
+    "name": "Scroll.in",
+    "aliases": [
+      "اسکرول دات این",
+      "اسکرول هند"
+    ]
+  },
+  {
+    "name": "The Print",
+    "aliases": [
+      "د پرینت هند",
+      "پرینت هند"
+    ]
+  },
+  {
+    "name": "Dawn",
+    "aliases": [
+      "داون",
+      "روزنامه داون"
+    ]
+  },
+  {
+    "name": "Geo News",
+    "aliases": [
+      "جئو نیوز",
+      "جیو نیوز"
+    ]
+  },
+  {
+    "name": "ARY News",
+    "aliases": [
+      "ای آر وای نیوز",
+      "ای‌آر‌وای نیوز"
+    ]
+  },
+  {
+    "name": "The News International",
+    "aliases": [
+      "نیوز اینترنشنال پاکستان"
+    ]
+  },
+  {
+    "name": "Associated Press of Pakistan (APP)",
+    "aliases": [
+      "APP",
+      "آسوشیتد پرس پاکستان",
+      "ای پی پی پاکستان"
+    ]
+  },
+  {
+    "name": "The Daily Star Bangladesh",
+    "aliases": [
+      "دیلی استار بنگلادش"
+    ]
+  },
+  {
+    "name": "Prothom Alo",
+    "aliases": [
+      "پرتوم آلو",
+      "پروتوم آلو"
+    ]
+  },
+  {
+    "name": "Bangladesh Sangbad Sangstha (BSS)",
+    "aliases": [
+      "BSS",
+      "بی اس اس بنگلادش",
+      "خبرگزاری رسمی بنگلادش"
+    ]
+  },
+  {
+    "name": "The Jakarta Post",
+    "aliases": [
+      "جاکارتا پست",
+      "جاکارتاپست"
+    ]
+  },
+  {
+    "name": "ANTARA",
+    "aliases": [
+      "آنتارا",
+      "آنتارا اندونزی"
+    ]
+  },
+  {
+    "name": "Kompas",
+    "aliases": [
+      "کامپاس اندونزی",
+      "کومپاس"
+    ]
+  },
+  {
+    "name": "Bernama",
+    "aliases": [
+      "برناما",
+      "برناما مالزی"
+    ]
+  },
+  {
+    "name": "The Star Malaysia",
+    "aliases": [
+      "استار مالزی",
+      "د استار مالزی"
+    ]
+  },
+  {
+    "name": "Bangkok Post",
+    "aliases": [
+      "بانکوک پست"
+    ]
+  },
+  {
+    "name": "The Nation Thailand",
+    "aliases": [
+      "نیشن تایلند"
+    ]
+  },
+  {
+    "name": "Vietnam News Agency",
+    "aliases": [
+      "خبرگزاری ویتنام",
+      "وی ان ای ویتنام"
+    ]
+  },
+  {
+    "name": "Vietnam News",
+    "aliases": [
+      "ویتنام نیوز"
+    ]
+  },
+  {
+    "name": "Philippine Daily Inquirer",
+    "aliases": [
+      "فیلیپین دیلی اینکوایر",
+      "فیلیپین دیلی اینکوایرر"
+    ]
+  },
+  {
+    "name": "Rappler",
+    "aliases": [
+      "راپلر",
+      "رپلر"
+    ]
+  },
+  {
+    "name": "ABS-CBN News",
+    "aliases": [
+      "ای بی اس سی بی ان",
+      "ای‌بی‌اس سی‌بی‌ان"
+    ]
+  },
+  {
+    "name": "GMA News",
+    "aliases": [
+      "جی ام ای نیوز",
+      "جی‌ام‌ای نیوز"
+    ]
+  },
+  {
+    "name": "Philippine News Agency (PNA)",
+    "aliases": [
+      "PNA",
+      "خبرگزاری فیلیپین",
+      "پی ان ای فیلیپین"
+    ]
+  },
+  {
+    "name": "CBC News",
+    "aliases": [
+      "سی بی سی کانادا",
+      "سی‌بی‌سی نیوز"
+    ]
+  },
+  {
+    "name": "CTV News",
+    "aliases": [
+      "سی تی وی",
+      "سی‌تی‌وی نیوز"
+    ]
+  },
+  {
+    "name": "Global News",
+    "aliases": [
+      "گلوبال نیوز",
+      "گلوبال نیوز کانادا"
+    ]
+  },
+  {
+    "name": "The Globe and Mail",
+    "aliases": [
+      "گلوب اند میل",
+      "گلوب و میل"
+    ]
+  },
+  {
+    "name": "National Post",
+    "aliases": [
+      "نشنال پست کانادا"
+    ]
+  },
+  {
+    "name": "Toronto Star",
+    "aliases": [
+      "تورنتو استار"
+    ]
+  },
+  {
+    "name": "La Presse",
+    "aliases": [
+      "لا پرس کانادا"
+    ]
+  },
+  {
+    "name": "Radio-Canada",
+    "aliases": [
+      "رادیو کانادا",
+      "رادیو-کانادا"
+    ]
+  },
+  {
+    "name": "ABC News Australia",
+    "aliases": [
+      "ای بی سی استرالیا",
+      "ای‌بی‌سی استرالیا"
+    ]
+  },
+  {
+    "name": "SBS News",
+    "aliases": [
+      "اس بی اس استرالیا",
+      "اس‌بی‌اس نیوز"
+    ]
+  },
+  {
+    "name": "The Sydney Morning Herald",
+    "aliases": [
+      "سیدنی مورنینگ هرالد",
+      "سیدنی هرالد"
+    ]
+  },
+  {
+    "name": "The Australian",
+    "aliases": [
+      "استرالیَن",
+      "روزنامه استرالین"
+    ]
+  },
+  {
+    "name": "The Age",
+    "aliases": [
+      "د ایج",
+      "روزنامه ایج"
+    ]
+  },
+  {
+    "name": "The Guardian Australia",
+    "aliases": [
+      "گاردین استرالیا"
+    ]
+  },
+  {
+    "name": "Sky News Australia",
+    "aliases": [
+      "اسکای نیوز استرالیا"
+    ]
+  },
+  {
+    "name": "Australian Financial Review",
+    "aliases": [
+      "استرالین فایننشال ریویو"
+    ]
+  },
+  {
+    "name": "Radio New Zealand (RNZ)",
+    "aliases": [
+      "RNZ",
+      "آر ان زد",
+      "رادیو نیوزیلند"
+    ]
+  },
+  {
+    "name": "New Zealand Herald",
+    "aliases": [
+      "نیوزیلند هرالد"
+    ]
+  },
+  {
+    "name": "Stuff New Zealand",
+    "aliases": [
+      "استاف نیوزیلند"
+    ]
+  },
+  {
+    "name": "Africanews",
+    "aliases": [
+      "آفریقا نیوز",
+      "آفریکانیوز"
+    ]
+  },
+  {
+    "name": "SABC News",
+    "aliases": [
+      "اس ای بی سی",
+      "اس‌ای‌بی‌سی نیوز"
+    ]
+  },
+  {
+    "name": "News24",
+    "aliases": [
+      "نیوز ۲۴",
+      "نیوز24"
+    ]
+  },
+  {
+    "name": "Daily Maverick",
+    "aliases": [
+      "دیلی ماوریک"
+    ]
+  },
+  {
+    "name": "Mail & Guardian",
+    "aliases": [
+      "میل اند گاردین"
+    ]
+  },
+  {
+    "name": "The Africa Report",
+    "aliases": [
+      "آفریکا ریپورت"
+    ]
+  },
+  {
+    "name": "Nation Africa",
+    "aliases": [
+      "نیشن آفریقا"
+    ]
+  },
+  {
+    "name": "The East African",
+    "aliases": [
+      "ایست آفریکن"
+    ]
+  },
+  {
+    "name": "The Standard Kenya",
+    "aliases": [
+      "استاندارد کنیا"
+    ]
+  },
+  {
+    "name": "Citizen TV Kenya",
+    "aliases": [
+      "سیتیزن تی وی کنیا"
+    ]
+  },
+  {
+    "name": "Vanguard Nigeria",
+    "aliases": [
+      "ونگارد نیجریه"
+    ]
+  },
+  {
+    "name": "The Punch",
+    "aliases": [
+      "د پانچ",
+      "پانچ نیجریه"
+    ]
+  },
+  {
+    "name": "Premium Times",
+    "aliases": [
+      "پریمیوم تایمز"
+    ]
+  },
+  {
+    "name": "Channels Television",
+    "aliases": [
+      "چنلز تی وی نیجریه"
+    ]
+  },
+  {
+    "name": "ThisDay",
+    "aliases": [
+      "دیس دی",
+      "دیس دی نیجریه"
+    ]
+  },
+  {
+    "name": "Daily Trust",
+    "aliases": [
+      "دیلی تراست"
+    ]
+  },
+  {
+    "name": "Algeria Press Service",
+    "aliases": [
+      "خبرگزاری الجزایر",
+      "پرس سرویس الجزایر"
+    ]
+  },
+  {
+    "name": "Maghreb Arabe Presse",
+    "aliases": [
+      "خبرگزاری مغرب",
+      "مغرب عرب پرس"
+    ]
+  },
+  {
+    "name": "AllAfrica",
+    "aliases": [
+      "آل آفریکا"
+    ]
+  },
+  {
+    "name": "CNN en Español",
+    "aliases": [
+      "سی ان ان اسپانیایی"
+    ]
+  },
+  {
+    "name": "BBC News Mundo",
+    "aliases": [
+      "بی بی سی اسپانیایی",
+      "بی بی سی موندو"
+    ]
+  },
+  {
+    "name": "France 24 Español",
+    "aliases": [
+      "فرانس ۲۴ اسپانیایی"
+    ]
+  },
+  {
+    "name": "NTN24",
+    "aliases": [
+      "ان تی ان ۲۴",
+      "ان تی ان24"
+    ]
+  },
+  {
+    "name": "teleSUR",
+    "aliases": [
+      "تلسور",
+      "تله سور"
+    ]
+  },
+  {
+    "name": "Infobae",
+    "aliases": [
+      "اینفوبائه",
+      "اینفوبای"
+    ]
+  },
+  {
+    "name": "Clarín",
+    "aliases": [
+      "کلارین",
+      "کلارین آرژانتین"
+    ]
+  },
+  {
+    "name": "La Nación Argentina",
+    "aliases": [
+      "لا ناسیون",
+      "لا ناسیون آرژانتین"
+    ]
+  },
+  {
+    "name": "Página/12",
+    "aliases": [
+      "پاژینا 12",
+      "پاژینا ۱۲"
+    ]
+  },
+  {
+    "name": "O Globo",
+    "aliases": [
+      "او گلوبو",
+      "اوگلوبو"
+    ]
+  },
+  {
+    "name": "Folha de S.Paulo",
+    "aliases": [
+      "فولها",
+      "فولیا د سائوپائولو"
+    ]
+  },
+  {
+    "name": "Estadão",
+    "aliases": [
+      "استادائو",
+      "استاداو"
+    ]
+  },
+  {
+    "name": "G1",
+    "aliases": [
+      "جی وان برزیل",
+      "جی۱ برزیل"
+    ]
+  },
+  {
+    "name": "Agência Brasil",
+    "aliases": [
+      "آژانس برزیل",
+      "خبرگزاری برزیل"
+    ]
+  },
+  {
+    "name": "El Universal México",
+    "aliases": [
+      "ال یونیورسال مکزیک"
+    ]
+  },
+  {
+    "name": "Reforma",
+    "aliases": [
+      "رفورما",
+      "رفورما مکزیک"
+    ]
+  },
+  {
+    "name": "Milenio",
+    "aliases": [
+      "میلنیئو",
+      "میلنیو"
+    ]
+  },
+  {
+    "name": "La Jornada",
+    "aliases": [
+      "لا جورندا",
+      "لا خورنادا"
+    ]
+  },
+  {
+    "name": "Excélsior",
+    "aliases": [
+      "اکسلسیور",
+      "اکسلسیور مکزیک"
+    ]
+  },
+  {
+    "name": "El Tiempo",
+    "aliases": [
+      "ال تیمپو"
+    ]
+  },
+  {
+    "name": "El Espectador",
+    "aliases": [
+      "ال اسپکتادور"
+    ]
+  },
+  {
+    "name": "Semana",
+    "aliases": [
+      "سمانا",
+      "سمانا کلمبیا"
+    ]
+  },
+  {
+    "name": "El Comercio Perú",
+    "aliases": [
+      "ال کومرسیو پرو"
+    ]
+  },
+  {
+    "name": "La República Perú",
+    "aliases": [
+      "لا رپوبلیکا پرو"
+    ]
+  },
+  {
+    "name": "RPP Noticias",
+    "aliases": [
+      "RPP",
+      "آر پی پی"
+    ]
+  },
+  {
+    "name": "Agencia Andina",
+    "aliases": [
+      "آندینا",
+      "خبرگزاری آندینا"
+    ]
+  },
+  {
+    "name": "Prensa Latina",
+    "aliases": [
+      "پرنسا لاتینا"
+    ]
+  }
+]
