@@ -23,6 +23,9 @@ class Store:
             source_id BIGINT PRIMARY KEY, last_id BIGINT NOT NULL)''')
         self.db.execute('''CREATE TABLE IF NOT EXISTS poll_markers (
             source_id BIGINT PRIMARY KEY, last_id BIGINT NOT NULL)''')
+        # Store Groq cooldown across worker restarts to avoid quota hammering.
+        self.db.execute('''CREATE TABLE IF NOT EXISTS runtime_settings (
+            key TEXT PRIMARY KEY, value DOUBLE PRECISION NOT NULL)''')
         self.db.execute('''CREATE TABLE IF NOT EXISTS posts (
             id BIGSERIAL PRIMARY KEY,
             source_id BIGINT NOT NULL, message_id BIGINT NOT NULL,
@@ -44,12 +47,24 @@ class Store:
             'ai_rejected_preview': "TEXT NOT NULL DEFAULT ''",
             'ai_rejected_sent': 'BIGINT NOT NULL DEFAULT 0',
             'ai_preview_id': 'BIGINT',
+            'ai_intro_id': 'BIGINT',
+            'original_intro_id': 'BIGINT',
             'ai_candidate_body': "TEXT NOT NULL DEFAULT ''",
             'selected_variant': "TEXT NOT NULL DEFAULT ''",
         }
         for name, declaration in columns.items():
             # Names from hard-coded constants only; safe to interpolate.
             self.db.execute(f'ALTER TABLE posts ADD COLUMN IF NOT EXISTS {name} {declaration}')
+
+    def ai_pause_until(self):
+        row = self.db.execute('SELECT value FROM runtime_settings WHERE key=%s',
+                              ('groq_pause_until',)).fetchone()
+        return float(row['value']) if row else 0.0
+
+    def set_ai_pause_until(self, when):
+        self.db.execute('''INSERT INTO runtime_settings (key,value) VALUES (%s,%s)
+            ON CONFLICT (key) DO UPDATE SET value=GREATEST(runtime_settings.value, EXCLUDED.value)''',
+            ('groq_pause_until', float(when)))
 
     def checkpoint(self, source_id):
         row = self.db.execute('SELECT last_id FROM checkpoints WHERE source_id=%s',
@@ -84,7 +99,8 @@ class Store:
     def skip_unprocessed_on_start(self):
         result = self.db.execute('''UPDATE posts SET state='skipped_on_start', next_retry_at=0
             WHERE state IN ('await_media','await_ai','queued')
-            AND NOT (state='queued' AND ai_preview_id IS NOT NULL)''')
+            AND NOT (state='queued' AND (ai_preview_id IS NOT NULL OR preview_id IS NOT NULL
+                     OR ai_intro_id IS NOT NULL OR original_intro_id IS NOT NULL))''')
         return result.rowcount
 
     def enqueue(self, source_id, message_id, name, url, text, *, state, media_ids=None):
@@ -111,7 +127,8 @@ class Store:
                    'media_json', 'preview_media_next', 'next_retry_at', 'source_credit',
                    'album_caption_target_id', 'ai_attempts', 'ai_review_fallback',
                    'ai_rejected_preview', 'ai_rejected_sent', 'ai_preview_id',
-                   'ai_candidate_body', 'selected_variant'}
+                   'ai_candidate_body', 'selected_variant',
+                   'ai_intro_id', 'original_intro_id'}
         if not fields or set(fields) - allowed:
             raise ValueError('Unexpected database update fields')
         keys = list(fields)

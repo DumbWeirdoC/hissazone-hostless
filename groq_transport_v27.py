@@ -22,6 +22,11 @@ class GroqTransportError(RuntimeError):
     """Sanitized error safe for ordinary logs."""
 
 
+def cooldown_remaining() -> float:
+    """Respect provider-provided Retry-After; no key switching on 429."""
+    return max(0.0, _cooldown_until - time.monotonic())
+
+
 def _model() -> str:
     return os.getenv('GROQ_MODEL', DEFAULT_MODEL).strip() or DEFAULT_MODEL
 

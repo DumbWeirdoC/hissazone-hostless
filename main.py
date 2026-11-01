@@ -20,9 +20,11 @@ from telethon.sessions import StringSession
 from telethon.errors import MessageNotModifiedError
 
 from ai_rewriter import AIRewriterError, AIServiceError
+from groq_transport_v27 import cooldown_remaining as groq_cooldown_remaining
 from editorial_pipeline_v31 import process_news_v31  # V31 SINGLE_PASS_EDITORIAL
 from safe_ai_fallback_v322 import make_review_fallback  # V322 SAFE_AI_FALLBACK
-from rejected_ai_preview_v323 import format_rejected_preview  # V323 TWO_PREVIEWS
+from rejected_ai_preview_v323 import format_rejected_preview  # V326 CLEAN_DUAL_PREVIEWS
+from review_presentation_v326 import intro_label, clean_post_preview
 from manual_edit import render_complete_edit
 from source_credit_policy import unattributed_credit
 from telegram_server_copy import stage_batch, staged_batches, copy_batch, edit_copied_caption
@@ -132,9 +134,9 @@ def buttons(post_id, variant='original'):
 
 
 def preview_text(post):
+    """Only the real news payload; never prepend review-only markers."""
     body = post['body'] if post['body_format'] == 'html' else html_escape(post['body'])
-    if post['ai_review_fallback'] and post['ai_rejected_preview']:
-        body = '📝 <b>نسخه اصلی (برای بررسی دستی)</b>\n\n' + body
+    body = clean_post_preview(body)
     if utf16_length(html_to_text(body)) > 3800:
         return html_escape(html_to_text(body)[:2700]) + '\n\n[پیش‌نمایش کوتاه‌شده است]'
     return body
@@ -325,8 +327,7 @@ async def main():
     if not approvers:
         raise ValueError('APPROVER_IDS cannot be empty')
     retry_sec = max(1, float(os.getenv('AI_RETRY_SECONDS', '5')))
-    # V322: transient Groq failures pause AI across later drafts (in memory).
-    ai_pause_until = 0.0
+    # V326: initialise cooldown after opening the persistent Store.
     ai_pause_seconds = max(60, int(os.getenv('GROQ_FAILURE_PAUSE_SECONDS', '300')))
     max_ai_attempts = max(1, min(5, int(os.getenv('AI_MAX_ATTEMPTS', '2'))))
     poll_sec = max(0.5, float(os.getenv('WORKER_POLL_SECONDS', '1')))
@@ -344,6 +345,7 @@ async def main():
     skip_existing = os.getenv('STARTUP_SKIP_QUEUED', 'true').strip().lower() in {'1','true','yes','on'}
     rules = load_rules(BASE_DIR / 'rules.json')
     store = Store()
+    ai_pause_until = store.ai_pause_until()  # provider cooldown survives worker restarts
     # Hostless has ephemeral local files. Keep sessions in protected env variables.
     reader = TelegramClient(StringSession(required('READER_SESSION')), api_id, api_hash)
     bot = TelegramClient(StringSession(os.getenv('PUBLISHER_SESSION', '')), api_id, api_hash)
@@ -510,17 +512,18 @@ async def main():
             if not formatted:
                 raise ValueError('Local review fallback produced empty formatted text')
             candidate = getattr(reason, 'rejected_ai_output', None)
-            candidate_preview = format_rejected_preview(candidate, reason)
+            # AI message itself is a NORMAL formatted channel post, without
+            # review labels/reasons; those are sent as separate chat messages.
+            candidate_preview = format_rejected_preview(
+                candidate, reason, source=post['source_name'],
+                rules=rules, credit=credit)
             ai_candidate_body = ''
             if isinstance(candidate, dict):
                 ai_title, ai_body = candidate.get('headline'), candidate.get('body')
                 if isinstance(ai_title, str) and ai_title.strip() and isinstance(ai_body, str) and ai_body.strip():
-                    # Normal post format and attribution are preserved, but
-                    # unchecked AI text is never silently published: a button
-                    # click by an approver is required.
-                    ai_candidate_body = format_post(
-                        ai_title.strip() + '\n\n' + ai_body.strip(),
-                        post['source_name'], rules, source_credit=credit, headline_emoji='') or ''
+                    # Complete rejected response: manual approval is required.
+                    # Incomplete previews require Edit before publication.
+                    ai_candidate_body = candidate_preview
             store.change(post['id'], body=formatted, body_format='html',
                          source_credit=credit, ai_review_fallback=1,
                          ai_rejected_preview=candidate_preview, ai_rejected_sent=0,
@@ -568,21 +571,37 @@ async def main():
                 for ix in range(post['preview_media_next'], len(batches)):
                     await send_batch(bot, review_peer, batches[ix])
                     store.change(post_id, preview_media_next=ix+1)
-                # V323: one unpublishable AI comparison message, followed by
-                # the original actionable preview. Both are sent at most once
-                # per normal worker cycle (sent flag is durable in SQLite).
+                # V326: two separate introductory messages followed by two CLEAN
+                # channel-ready posts. Each introduction ID is persisted to avoid
+                # resending it during ordinary network retries / restarts.
                 post = store.get(post_id)
-                if post['ai_rejected_preview'] and not post['ai_rejected_sent']:
-                    ai_msg = await bot.send_message(
-                        review_peer, post['ai_rejected_preview'],
-                        buttons=buttons(post_id, 'ai'), parse_mode='html',
+                if post['ai_rejected_preview']:
+                    if not post['ai_intro_id']:
+                        intro = await bot.send_message(
+                            review_peer, intro_label('ai', post_id),
+                            link_preview=False)
+                        store.change(post_id, ai_intro_id=intro.id)
+                        post = store.get(post_id)
+                    if not post['ai_preview_id']:
+                        ai_msg = await bot.send_message(
+                            review_peer, clean_post_preview(post['ai_rejected_preview']),
+                            buttons=buttons(post_id, 'ai'), parse_mode='html',
+                            link_preview=False)
+                        store.change(post_id, ai_rejected_sent=1, ai_preview_id=ai_msg.id)
+                        post = store.get(post_id)
+                    if not post['original_intro_id']:
+                        intro = await bot.send_message(
+                            review_peer, intro_label('original', post_id),
+                            link_preview=False)
+                        store.change(post_id, original_intro_id=intro.id)
+                        post = store.get(post_id)
+                if not post['preview_id']:
+                    msg = await bot.send_message(
+                        review_peer, preview_text(post),
+                        buttons=buttons(post_id), parse_mode='html',
                         link_preview=False)
-                    store.change(post_id, ai_rejected_sent=1, ai_preview_id=ai_msg.id)
-                    post = store.get(post_id)
-                msg = await bot.send_message(review_peer, preview_text(post),
-                                             buttons=buttons(post_id), parse_mode='html',
-                                             link_preview=False)
-                store.change(post_id, state='pending', preview_id=msg.id)
+                    store.change(post_id, preview_id=msg.id)
+                store.change(post_id, state='pending')
                 log.info('Sent draft #%s for approval (%s media batch(es))', post_id,
                          len(media_batches(items)))
 
@@ -639,10 +658,14 @@ async def main():
                             if (isinstance(exc, AIServiceError) or
                                     'HTTP 429' in why or 'RESOURCE_EXHAUSTED' in why or
                                     'network timeout' in why.lower()):
+                                wait_seconds = ai_pause_seconds
+                                if 'HTTP 429' in why or 'RESOURCE_EXHAUSTED' in why:
+                                    wait_seconds = max(wait_seconds, groq_cooldown_remaining())
                                 ai_pause_until = max(ai_pause_until,
-                                                     time.time() + ai_pause_seconds)
-                                log.warning('V322 AI temporarily paused for %ss: %s',
-                                            ai_pause_seconds, why[:160])
+                                                     time.time() + wait_seconds)
+                                store.set_ai_pause_until(ai_pause_until)
+                                log.warning('V326 Groq paused for %.0fs (quota/network): %s',
+                                            wait_seconds, why[:160])
                             try:
                                 await prepare_review_fallback(post, exc)
                             except Exception:
@@ -707,18 +730,29 @@ async def main():
                 await asyncio.sleep(channel_poll_sec)
 
         async def mark_review_pair(post, status):
+            """Disable both button sets, NEVER append status to news text."""
             for message_id, body in (
-                (post['ai_preview_id'], post['ai_rejected_preview']),
+                (post['ai_preview_id'], clean_post_preview(post['ai_rejected_preview'])),
                 (post['preview_id'], preview_text(post)),
             ):
                 if not message_id or not body:
                     continue
                 try:
                     await bot.edit_message(review_peer, message_id,
-                                           body + '\n\n' + status,
-                                           parse_mode='html', buttons=None, link_preview=False)
+                                           body, parse_mode='html', buttons=None,
+                                           link_preview=False)
+                except MessageNotModifiedError:
+                    pass
                 except Exception:
-                    log.exception('Could not mark paired preview #%s', post['id'])
+                    log.exception('Could not deactivate preview #%s', post['id'])
+            # Outcome is a separate, non-publishable review message.
+            try:
+                await bot.send_message(
+                    review_peer, f'خبر #{post["id"]}: {status}',
+                    reply_to=post['preview_id'] or post['ai_preview_id'],
+                    link_preview=False)
+            except Exception:
+                log.exception('Could not send review outcome #%s', post['id'])
 
         @bot.on(events.CallbackQuery)
         async def on_action(event):
@@ -830,7 +864,7 @@ async def main():
                         event.raw_text, getattr(event.message, 'entities', None))
                     is_ai = bool(post['ai_preview_id'] and replied.id == post['ai_preview_id'])
                     if is_ai:
-                        display = '🤖 <b>نسخه AI (ویرایش‌شده)</b>\n\n' + edited
+                        display = edited  # V326: Never inject a review label into the actual post.
                     else:
                         candidate = dict(post)
                         candidate.update(body=edited, body_format='html', ai_review_fallback=0)
