@@ -24,7 +24,7 @@ from groq_transport_v27 import cooldown_remaining as groq_cooldown_remaining
 from editorial_pipeline_v31 import process_news_v31  # V31 SINGLE_PASS_EDITORIAL
 from safe_ai_fallback_v322 import make_review_fallback  # V322 SAFE_AI_FALLBACK
 from rejected_ai_preview_v323 import format_rejected_preview  # V326 CLEAN_DUAL_PREVIEWS
-from review_presentation_v326 import intro_label, clean_post_preview
+from review_presentation_v326 import clean_post_preview
 from manual_edit import render_complete_edit
 from source_credit_policy import unattributed_credit
 from telegram_server_copy import stage_batch, staged_batches, copy_batch, edit_copied_caption
@@ -571,30 +571,17 @@ async def main():
                 for ix in range(post['preview_media_next'], len(batches)):
                     await send_batch(bot, review_peer, batches[ix])
                     store.change(post_id, preview_media_next=ix+1)
-                # V326: two separate introductory messages followed by two CLEAN
-                # channel-ready posts. Each introduction ID is persisted to avoid
-                # resending it during ordinary network retries / restarts.
+                # V327: Send ONLY the two channel-ready drafts. Never send
+                # AI/original labels, introductory messages, or rejection reasons.
+                # Preview IDs are persisted for safe retry and independent buttons.
                 post = store.get(post_id)
-                if post['ai_rejected_preview']:
-                    if not post['ai_intro_id']:
-                        intro = await bot.send_message(
-                            review_peer, intro_label('ai', post_id),
-                            link_preview=False)
-                        store.change(post_id, ai_intro_id=intro.id)
-                        post = store.get(post_id)
-                    if not post['ai_preview_id']:
-                        ai_msg = await bot.send_message(
-                            review_peer, clean_post_preview(post['ai_rejected_preview']),
-                            buttons=buttons(post_id, 'ai'), parse_mode='html',
-                            link_preview=False)
-                        store.change(post_id, ai_rejected_sent=1, ai_preview_id=ai_msg.id)
-                        post = store.get(post_id)
-                    if not post['original_intro_id']:
-                        intro = await bot.send_message(
-                            review_peer, intro_label('original', post_id),
-                            link_preview=False)
-                        store.change(post_id, original_intro_id=intro.id)
-                        post = store.get(post_id)
+                if post['ai_rejected_preview'] and not post['ai_preview_id']:
+                    ai_msg = await bot.send_message(
+                        review_peer, clean_post_preview(post['ai_rejected_preview']),
+                        buttons=buttons(post_id, 'ai'), parse_mode='html',
+                        link_preview=False)
+                    store.change(post_id, ai_rejected_sent=1, ai_preview_id=ai_msg.id)
+                    post = store.get(post_id)
                 if not post['preview_id']:
                     msg = await bot.send_message(
                         review_peer, preview_text(post),
@@ -792,8 +779,9 @@ async def main():
                     if not post['ai_candidate_body']:
                         await event.answer('AI output is incomplete; edit THIS AI preview before publishing.', alert=True)
                         return
-                    selected['body'] = post['ai_candidate_body']
+                    selected['body'] = clean_post_preview(post['ai_candidate_body'])
                     selected['body_format'] = 'html'
+                selected['body'] = clean_post_preview(selected['body'])
                 try:
                     steps = publish_steps(selected)
                 except AlbumCaptionTooLong as exc:

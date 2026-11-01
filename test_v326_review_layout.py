@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parent
 import sys
 sys.path.insert(0,str(ROOT))
 from formatter import format_post, load_rules
-from review_presentation_v326 import intro_label, clean_post_preview
+from review_presentation_v326 import clean_post_preview
 from rejected_ai_preview_v323 import format_rejected_preview
 
 
@@ -67,23 +67,21 @@ class TestV326(unittest.IsolatedAsyncioTestCase):
             async def __aexit__(self,*args):pass
         def fake_buttons(pid,variant='original'):
             return [('Publish',variant),('Edit',variant),('Reject',variant)]
-        from review_presentation_v326 import intro_label,clean_post_preview
+        from review_presentation_v326 import clean_post_preview
         def fake_preview_text(post):return clean_post_preview(post['body'])
         def fake_media_items(post):return json.loads(post['media_json'])
         return extract_nested_function('show_review', {
             'store':self.store,'review_lock':DummyLock(), 'media_items':fake_media_items,
             'media_transfer':'telegram_copy','media_batches':lambda x: [],
             'bot':self.bot,'review_peer':object(),'buttons':fake_buttons,
-            'preview_text':fake_preview_text,'intro_label':intro_label,
+            'preview_text':fake_preview_text,
             'clean_post_preview':clean_post_preview,'log':SimpleNamespace(info=lambda *a,**k:None),
         })
-    async def test_two_previews_with_separate_labels_and_clean_posts(self):
+    async def test_two_clean_previews_and_no_labels_or_intro_messages(self):
         await self.construct_show_review()(self.post['id'])
         self.assertEqual(self.store.post['state'],'pending')
-        self.assertEqual(len(self.bot.sent),4)
-        label_ai, ai_body, label_original, original_body=[item[1] for item in self.bot.sent]
-        self.assertEqual(label_ai,intro_label('ai',199))
-        self.assertEqual(label_original,intro_label('original',199))
+        self.assertEqual(len(self.bot.sent),2)
+        ai_body, original_body = [item[1] for item in self.bot.sent]
         self.assertEqual(ai_body,self.clean_ai)
         self.assertEqual(original_body,self.clean_original)
         for body in (ai_body,original_body):
@@ -92,21 +90,33 @@ class TestV326(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn('نسخه',body)
             self.assertNotIn('علت رد',body)
             self.assertNotIn('REJECTED',body)
-        self.assertEqual(self.bot.sent[1][2]['buttons'][0][1],'ai')
-        self.assertEqual(self.bot.sent[3][2]['buttons'][0][1],'original')
+        self.assertEqual(self.bot.sent[0][2]['buttons'][0][1],'ai')
+        self.assertEqual(self.bot.sent[1][2]['buttons'][0][1],'original')
+        self.assertEqual(self.store.post['ai_preview_id'],1001)
+        self.assertEqual(self.store.post['preview_id'],1002)
+        self.assertIsNone(self.store.post['ai_intro_id'])
+        self.assertIsNone(self.store.post['original_intro_id'])
+    async def test_legacy_ai_label_is_not_sent(self):
+        self.store.post['ai_rejected_preview'] = ('🤖 <b>نسخه AI (ردشده)</b>\n\n'
+            + self.clean_ai + '\n\n<i>علت رد: کوتاه بود</i>')
+        await self.construct_show_review()(199)
+        self.assertEqual(len(self.bot.sent),2)
+        self.assertEqual(self.bot.sent[0][1], self.clean_ai)
+        self.assertNotIn('نسخه AI', self.bot.sent[0][1])
     async def test_no_ai_response_is_one_normal_message(self):
         self.store.post['ai_rejected_preview']=''
         await self.construct_show_review()(199)
         self.assertEqual(len(self.bot.sent),1)
         self.assertEqual(self.bot.sent[0][1], self.clean_original)
     async def test_retry_after_failed_original_message_does_not_duplicate_prior(self):
-        self.bot.fail_send_at=3
+        self.bot.fail_send_at=1
         with self.assertRaises(ConnectionError):
             await self.construct_show_review()(199)
-        self.assertEqual(len(self.bot.sent),3)
+        self.assertEqual(len(self.bot.sent),1)
         self.bot.fail_send_at=None
         await self.construct_show_review()(199)
-        self.assertEqual(len(self.bot.sent),4)
+        self.assertEqual(len(self.bot.sent),2)
+        self.assertEqual([v[1] for v in self.bot.sent],[self.clean_ai,self.clean_original])
         self.assertEqual(self.store.post['state'],'pending')
     async def test_status_is_not_appended_to_publishable_body(self):
         from review_presentation_v326 import clean_post_preview
