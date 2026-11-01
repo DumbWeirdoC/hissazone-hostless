@@ -49,12 +49,22 @@ class Store:
             'ai_preview_id': 'BIGINT',
             'ai_intro_id': 'BIGINT',
             'original_intro_id': 'BIGINT',
+            'review_cleaned_v328': 'BIGINT NOT NULL DEFAULT 0',
             'ai_candidate_body': "TEXT NOT NULL DEFAULT ''",
             'selected_variant': "TEXT NOT NULL DEFAULT ''",
         }
         for name, declaration in columns.items():
             # Names from hard-coded constants only; safe to interpolate.
             self.db.execute(f'ALTER TABLE posts ADD COLUMN IF NOT EXISTS {name} {declaration}')
+
+    def legacy_review_posts(self, limit=100):
+        """Recent existing Telegram previews that need a one-time format repair."""
+        return self.db.execute('''SELECT * FROM posts
+            WHERE review_cleaned_v328=0
+              AND state IN ('queued', 'pending', 'published', 'rejected')
+              AND (ai_preview_id IS NOT NULL OR preview_id IS NOT NULL
+                   OR ai_intro_id IS NOT NULL OR original_intro_id IS NOT NULL)
+            ORDER BY id DESC LIMIT %s''', (int(limit),)).fetchall()
 
     def ai_pause_until(self):
         row = self.db.execute('SELECT value FROM runtime_settings WHERE key=%s',
@@ -128,7 +138,7 @@ class Store:
                    'album_caption_target_id', 'ai_attempts', 'ai_review_fallback',
                    'ai_rejected_preview', 'ai_rejected_sent', 'ai_preview_id',
                    'ai_candidate_body', 'selected_variant',
-                   'ai_intro_id', 'original_intro_id'}
+                   'ai_intro_id', 'original_intro_id', 'review_cleaned_v328'}
         if not fields or set(fields) - allowed:
             raise ValueError('Unexpected database update fields')
         keys = list(fields)

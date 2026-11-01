@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parent
 import sys
 sys.path.insert(0,str(ROOT))
 from formatter import format_post, load_rules
-from review_presentation_v326 import clean_post_preview
+from review_presentation_v326 import clean_post_preview, ai_review_text
 from rejected_ai_preview_v323 import format_rejected_preview
 
 
@@ -75,7 +75,8 @@ class TestV326(unittest.IsolatedAsyncioTestCase):
             'media_transfer':'telegram_copy','media_batches':lambda x: [],
             'bot':self.bot,'review_peer':object(),'buttons':fake_buttons,
             'preview_text':fake_preview_text,
-            'clean_post_preview':clean_post_preview,'log':SimpleNamespace(info=lambda *a,**k:None),
+            'clean_post_preview':clean_post_preview,'ai_review_text':ai_review_text,'rules':self.rules,
+            'log':SimpleNamespace(info=lambda *a,**k:None),
         })
     async def test_two_clean_previews_and_no_labels_or_intro_messages(self):
         await self.construct_show_review()(self.post['id'])
@@ -123,7 +124,7 @@ class TestV326(unittest.IsolatedAsyncioTestCase):
         self.store.post.update(ai_preview_id=100, preview_id=101)
         mark=extract_nested_function('mark_review_pair',{
             'bot':self.bot, 'review_peer':object(), 'preview_text':lambda x:clean_post_preview(x['body']),
-            'clean_post_preview':clean_post_preview,
+            'clean_post_preview':clean_post_preview,'ai_review_text':ai_review_text,'rules':self.rules,
             'MessageNotModifiedError':type('MessageNotModifiedError',(Exception,),{}),
             'log':SimpleNamespace(exception=lambda *a,**k:None)
         })

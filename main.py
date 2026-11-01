@@ -24,7 +24,7 @@ from groq_transport_v27 import cooldown_remaining as groq_cooldown_remaining
 from editorial_pipeline_v31 import process_news_v31  # V31 SINGLE_PASS_EDITORIAL
 from safe_ai_fallback_v322 import make_review_fallback  # V322 SAFE_AI_FALLBACK
 from rejected_ai_preview_v323 import format_rejected_preview  # V326 CLEAN_DUAL_PREVIEWS
-from review_presentation_v326 import clean_post_preview
+from review_presentation_v326 import clean_post_preview, ai_review_text
 from manual_edit import render_complete_edit
 from source_credit_policy import unattributed_credit
 from telegram_server_copy import stage_batch, staged_batches, copy_batch, edit_copied_caption
@@ -317,6 +317,7 @@ async def initialize_source_cursors(reader, store, sources, queue_group, *, mode
 
 
 async def main():
+    log.info('HISSAZONE V32.8 CLEAN_PREVIEWS booting')
     api_id = int(required('API_ID'))
     api_hash = required('API_HASH')
     bot_token = required('BOT_TOKEN')
@@ -575,9 +576,10 @@ async def main():
                 # AI/original labels, introductory messages, or rejection reasons.
                 # Preview IDs are persisted for safe retry and independent buttons.
                 post = store.get(post_id)
-                if post['ai_rejected_preview'] and not post['ai_preview_id']:
+                ai_payload = ai_review_text(post, rules)
+                if ai_payload and not post['ai_preview_id']:
                     ai_msg = await bot.send_message(
-                        review_peer, clean_post_preview(post['ai_rejected_preview']),
+                        review_peer, ai_payload,
                         buttons=buttons(post_id, 'ai'), parse_mode='html',
                         link_preview=False)
                     store.change(post_id, ai_rejected_sent=1, ai_preview_id=ai_msg.id)
@@ -588,7 +590,7 @@ async def main():
                         buttons=buttons(post_id), parse_mode='html',
                         link_preview=False)
                     store.change(post_id, preview_id=msg.id)
-                store.change(post_id, state='pending')
+                store.change(post_id, state='pending', review_cleaned_v328=1)
                 log.info('Sent draft #%s for approval (%s media batch(es))', post_id,
                          len(media_batches(items)))
 
@@ -719,7 +721,7 @@ async def main():
         async def mark_review_pair(post, status):
             """Disable both button sets, NEVER append status to news text."""
             for message_id, body in (
-                (post['ai_preview_id'], clean_post_preview(post['ai_rejected_preview'])),
+                (post['ai_preview_id'], ai_review_text(post, rules)),
                 (post['preview_id'], preview_text(post)),
             ):
                 if not message_id or not body:
@@ -875,6 +877,54 @@ async def main():
                     await event.reply('⚠️ Edit failed; previous draft was kept. Please try again.')
                     return
                 await event.reply('✅ Entire post replaced exactly as submitted. Attachments kept. No template was appended.')
+
+        async def repair_legacy_reviews():
+            """Repair persisted previews created by earlier versions, once per row.
+
+            Existing Telegram messages are edited IN PLACE, never reposted.
+            This also removes V326 intro messages if their IDs were persisted.
+            """
+            limit = max(0, min(250, int(os.getenv('REVIEW_REPAIR_LIMIT', '100'))))
+            count = 0
+            for old in store.legacy_review_posts(limit=limit):
+                ok = True
+                variant_buttons = old['state'] in ('queued', 'pending')
+                for mid, content, variant in (
+                    (old['ai_preview_id'], ai_review_text(old, rules), 'ai'),
+                    (old['preview_id'], preview_text(old), 'original'),
+                ):
+                    if not mid or not content:
+                        continue
+                    try:
+                        await bot.edit_message(
+                            review_peer, mid, content,
+                            buttons=buttons(old['id'], variant) if variant_buttons else None,
+                            parse_mode='html', link_preview=False)
+                    except MessageNotModifiedError:
+                        pass
+                    except Exception as exc:
+                        ok = False
+                        log.warning('V328 could not repair old preview post=%s message=%s: %s',
+                                    old['id'], mid, str(exc)[:130])
+                    await asyncio.sleep(0.08)
+                for column in ('ai_intro_id', 'original_intro_id'):
+                    intro_id = old[column]
+                    if intro_id:
+                        try:
+                            await bot.delete_messages(review_peer, [intro_id])
+                            store.change(old['id'], **{column: None})
+                        except Exception as exc:
+                            ok = False
+                            log.warning('V328 could not delete old intro post=%s: %s',
+                                        old['id'], str(exc)[:130])
+                if ok:
+                    store.change(old['id'], review_cleaned_v328=1)
+                    count += 1
+            log.info('HISSAZONE V32.8 CLEAN_PREVIEWS active; normalized %s persisted post(s)', count)
+
+        # The previous deployment may have already posted review headings.
+        # Repair those messages before accepting new updates.
+        await repair_legacy_reviews()
 
         # On *every* launch, snapshot each source and ignore all earlier messages.
         # This also resets the INDEPENDENT polling cursor. Merely setting the old
