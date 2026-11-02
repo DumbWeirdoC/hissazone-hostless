@@ -317,7 +317,7 @@ async def initialize_source_cursors(reader, store, sources, queue_group, *, mode
 
 
 async def main():
-    log.info('HISSAZONE V32.8 CLEAN_PREVIEWS booting')
+    log.info('HISSAZONE V32.9 COLLOQUIAL_NEWS booting')
     api_id = int(required('API_ID'))
     api_hash = required('API_HASH')
     bot_token = required('BOT_TOKEN')
@@ -920,7 +920,7 @@ async def main():
                 if ok:
                     store.change(old['id'], review_cleaned_v328=1)
                     count += 1
-            log.info('HISSAZONE V32.8 CLEAN_PREVIEWS active; normalized %s persisted post(s)', count)
+            log.info('HISSAZONE V32.9 COLLOQUIAL_NEWS active; normalized %s persisted post(s)', count)
 
         # The previous deployment may have already posted review headings.
         # Repair those messages before accepting new updates.
