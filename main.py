@@ -25,7 +25,7 @@ from editorial_pipeline_v31 import process_news_v31  # V31 SINGLE_PASS_EDITORIAL
 from safe_ai_fallback_v322 import make_review_fallback  # V322 SAFE_AI_FALLBACK
 from rejected_ai_preview_v323 import format_rejected_preview  # V326 CLEAN_DUAL_PREVIEWS
 from review_presentation_v326 import clean_post_preview, ai_review_text
-from manual_edit import render_complete_edit
+from manual_edit import render_preserving_edit
 from source_credit_policy import unattributed_credit
 from telegram_server_copy import stage_batch, staged_batches, copy_batch, edit_copied_caption
 from formatter import (clean_source_text, delivery_parts, format_post, html_to_text,
@@ -848,11 +848,13 @@ async def main():
                 # Manual Edit is a FULL replacement, never a request to re-run
                 # the AI formatter. Do not reconstruct removed text, source,
                 # or channel link that the approver explicitly removed.
-                # Preserve Telegram bold, quotes and clickable text links.
+                # Preserve Telegram bold, quotes and links even if copy/paste
+                # stripped entities in the new reply. Never restore deleted text.
                 try:
-                    edited = render_complete_edit(
-                        event.raw_text, getattr(event.message, 'entities', None))
                     is_ai = bool(post['ai_preview_id'] and replied.id == post['ai_preview_id'])
+                    old_display = (ai_review_text(post, rules) if is_ai else preview_text(post))
+                    edited = render_preserving_edit(
+                        event.raw_text, old_display, getattr(event.message, 'entities', None))
                     if is_ai:
                         display = edited  # V326: Never inject a review label into the actual post.
                     else:
@@ -876,7 +878,7 @@ async def main():
                     log.exception('Could not apply full replacement for draft #%s', post['id'])
                     await event.reply('⚠️ Edit failed; previous draft was kept. Please try again.')
                     return
-                await event.reply('✅ Entire post replaced exactly as submitted. Attachments kept. No template was appended.')
+                await event.reply('✅ متن ویرایش شد؛ قالب‌بندی بخش‌های تغییرنکرده حفظ شد. رسانه‌ها هم باقی موندن.')
 
         async def repair_legacy_reviews():
             """Repair persisted previews created by earlier versions, once per row.
