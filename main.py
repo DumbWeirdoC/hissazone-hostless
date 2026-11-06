@@ -105,7 +105,7 @@ def media_only_post(source, rules, channel_username=None, original_text=None):
 # V325 MEDIA_ONLY_SIGNATURE
 
 # Hosted, persistent PostgreSQL store
-from pg_store import Store
+from pg_store import Store, DatabaseUnavailableError
 
 
 def media_items(post):
@@ -345,8 +345,18 @@ async def main():
         raise ValueError('STARTUP_MODE must be new_only or catch_up')
     skip_existing = os.getenv('STARTUP_SKIP_QUEUED', 'true').strip().lower() in {'1','true','yes','on'}
     rules = load_rules(BASE_DIR / 'rules.json')
-    store = Store()
-    ai_pause_until = store.ai_pause_until()  # provider cooldown survives worker restarts
+    # Database can be temporarily unavailable during a Hostless deployment.
+    # Wait BEFORE creating Telegram sessions so database restarts do not
+    # trigger repeated Telegram logins or invalidation of StringSession.
+    while True:
+        try:
+            store = Store()
+            ai_pause_until = store.ai_pause_until()
+            break
+        except DatabaseUnavailableError as exc:
+            log.warning('PostgreSQL unavailable at startup; trying again in 15s: %s', exc)
+            await asyncio.sleep(15)
+    log.info('HISSAZONE V33.1 DB_RECONNECT ready; PostgreSQL connected')
     # Hostless has ephemeral local files. Keep sessions in protected env variables.
     reader = TelegramClient(StringSession(required('READER_SESSION')), api_id, api_hash)
     bot = TelegramClient(StringSession(os.getenv('PUBLISHER_SESSION', '')), api_id, api_hash)
@@ -596,6 +606,7 @@ async def main():
 
         async def worker():
             nonlocal ai_pause_until
+            db_error_last_log = 0.0
             while True:
                 try:
                     for row in store.waiting('await_media'):
@@ -676,6 +687,12 @@ async def main():
                             store.change(row['id'], next_retry_at=time.time()+retry_sec)
                 except asyncio.CancelledError:
                     raise
+                except DatabaseUnavailableError as exc:
+                    if time.monotonic() - db_error_last_log > 60 or db_error_last_log == 0:
+                        log.warning('PostgreSQL unavailable; worker paused until reconnect: %s', exc)
+                        db_error_last_log = time.monotonic()
+                    await asyncio.sleep(max(10, poll_sec))
+                    continue
                 except Exception:
                     log.exception('Unexpected worker error')
                 await asyncio.sleep(poll_sec)
@@ -704,6 +721,7 @@ async def main():
         async def source_poller():
             # Telegram sometimes does not push channel updates even while connected.
             # Periodically fetch new history without restarting the application.
+            db_error_last_log = 0.0
             while True:
                 for sid, (entity, title, _) in source_map.items():
                     try:
@@ -714,9 +732,14 @@ async def main():
                             log.info('Polling detected %s new message(s) in %s', count, title)
                     except asyncio.CancelledError:
                         raise
+                    except DatabaseUnavailableError as exc:
+                        if time.monotonic() - db_error_last_log > 60 or db_error_last_log == 0:
+                            log.warning('PostgreSQL unavailable; polling paused until reconnect: %s', exc)
+                            db_error_last_log = time.monotonic()
+                        break  # One outage should not log once per source channel.
                     except Exception:
                         log.exception('Polling failed for %s; will try again next cycle', title)
-                await asyncio.sleep(channel_poll_sec)
+                await asyncio.sleep(max(10, channel_poll_sec) if store.db.closed else channel_poll_sec)
 
         async def mark_review_pair(post, status):
             """Disable both button sets, NEVER append status to news text."""

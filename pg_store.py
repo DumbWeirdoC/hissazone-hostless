@@ -7,8 +7,122 @@ Explicit transactions preserve the atomic checkpoint initialization.
 import json
 import os
 import time
+import logging
+from contextlib import contextmanager
 import psycopg
 from psycopg.rows import dict_row
+
+
+LOG = logging.getLogger('channel_reviewer')
+
+
+class DatabaseUnavailableError(RuntimeError):
+    """Database unreachable; the service should pause, NOT spam errors or restart Telegram."""
+
+
+class ResilientConnection:
+    """A long-lived psycopg connection with bounded reconnection on disconnect.
+
+    HissAZone Store operations are single-statement SELECT, idempotent UPDATE,
+    UPSERT, or DDL. After a network disconnect a single statement can safely be
+    retried once. The multi-statement transaction is retried as a whole by Store.
+    """
+
+    def __init__(self, url, *, reconnect_seconds=10.0):
+        self.url = url
+        self.reconnect_seconds = float(reconnect_seconds)
+        self._conn = None
+        self._next_attempt = 0.0
+        self._shutdown = False
+        self._inside_transaction = False
+        self._connect(initial=True)
+
+    @property
+    def closed(self):
+        return self._shutdown or self._conn is None or self._conn.closed
+
+    @property
+    def broken(self):
+        return self._conn is None or self._conn.broken
+
+    def _connect(self, *, initial=False):
+        if self._shutdown:
+            raise DatabaseUnavailableError('PostgreSQL connection was explicitly closed')
+        now = time.monotonic()
+        if now < self._next_attempt:
+            raise DatabaseUnavailableError('PostgreSQL disconnected; reconnect backoff active')
+        old = self._conn
+        self._conn = None
+        if old is not None:
+            try:
+                old.close()
+            except Exception:
+                pass
+        try:
+            self._conn = psycopg.connect(
+                self.url, autocommit=True, row_factory=dict_row,
+                prepare_threshold=None, connect_timeout=15,
+            )
+        except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+            # Configuration/authentication failures are NOT transient outages.
+            sqlstate = getattr(exc, 'sqlstate', None)
+            if sqlstate and not (sqlstate.startswith('08') or sqlstate in
+                                 ('57P01', '57P02', '57P03', '53300')):
+                raise
+            self._next_attempt = time.monotonic() + self.reconnect_seconds
+            raise DatabaseUnavailableError('PostgreSQL is not available for reconnection') from exc
+        self._next_attempt = 0.0
+        if not initial:
+            LOG.info('HISSAZONE V33.1: PostgreSQL connection restored')
+
+    @staticmethod
+    def _is_disconnect(exc, conn):
+        # An OperationalError can also be a query cancel or a server-side SQL
+        # error. Only reconnect for errors indicating a LOST connection.
+        sqlstate = getattr(exc, 'sqlstate', None)
+        return (conn is None or conn.closed or conn.broken or
+                (sqlstate is not None and
+                 (sqlstate.startswith('08') or sqlstate in ('57P01', '57P02', '57P03')))
+                or (sqlstate is None and isinstance(exc, psycopg.OperationalError)))
+
+    def execute(self, statement, params=None):
+        if self.closed:
+            self._connect()
+        try:
+            if params is None:
+                return self._conn.execute(statement)
+            return self._conn.execute(statement, params)
+        except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+            if self._inside_transaction or not self._is_disconnect(exc, self._conn):
+                raise
+            # Exactly ONE retry; never spin on a failed database.
+            LOG.warning('PostgreSQL connection dropped; attempting one reconnect')
+            self._connect()
+            if params is None:
+                return self._conn.execute(statement)
+            return self._conn.execute(statement, params)
+
+    @contextmanager
+    def transaction(self):
+        if self.closed:
+            self._connect()
+        self._inside_transaction = True
+        try:
+            with self._conn.transaction():
+                yield
+        finally:
+            self._inside_transaction = False
+
+    def recover_transaction(self, exc):
+        if not self._is_disconnect(exc, self._conn):
+            return False
+        self._connect()
+        return True
+
+    def close(self):
+        self._shutdown = True
+        if self._conn is not None:
+            self._conn.close()
 
 
 class Store:
@@ -17,8 +131,7 @@ class Store:
         if not url:
             raise RuntimeError('Missing DATABASE_URL (Hostless PostgreSQL connection string)')
         # PgBouncer can use transaction pooling; disable prepared statements.
-        self.db = psycopg.connect(url, autocommit=True, row_factory=dict_row,
-                                  prepare_threshold=None, connect_timeout=15)
+        self.db = ResilientConnection(url, reconnect_seconds=float(os.getenv('DB_RECONNECT_SECONDS', '10')))
         self.db.execute('''CREATE TABLE IF NOT EXISTS checkpoints (
             source_id BIGINT PRIMARY KEY, last_id BIGINT NOT NULL)''')
         self.db.execute('''CREATE TABLE IF NOT EXISTS poll_markers (
@@ -97,13 +210,21 @@ class Store:
             (source_id, message_id))
 
     def reset_to_current(self, source_id, latest_id):
-        with self.db.transaction():
-            self.db.execute('''INSERT INTO checkpoints(source_id,last_id) VALUES (%s,%s)
-                ON CONFLICT(source_id) DO UPDATE SET last_id=GREATEST(checkpoints.last_id,excluded.last_id)''',
-                (source_id, latest_id))
-            self.db.execute('''INSERT INTO poll_markers(source_id,last_id) VALUES (%s,%s)
-                ON CONFLICT(source_id) DO UPDATE SET last_id=GREATEST(poll_markers.last_id,excluded.last_id)''',
-                (source_id, latest_id))
+        # Retrying the WHOLE transaction avoids reconnecting in the middle of it.
+        # Both writes are monotone UPSERTs, so repeating them is safe.
+        for attempt in range(2):
+            try:
+                with self.db.transaction():
+                    self.db.execute('''INSERT INTO checkpoints(source_id,last_id) VALUES (%s,%s)
+                        ON CONFLICT(source_id) DO UPDATE SET last_id=GREATEST(checkpoints.last_id,excluded.last_id)''',
+                        (source_id, latest_id))
+                    self.db.execute('''INSERT INTO poll_markers(source_id,last_id) VALUES (%s,%s)
+                        ON CONFLICT(source_id) DO UPDATE SET last_id=GREATEST(poll_markers.last_id,excluded.last_id)''',
+                        (source_id, latest_id))
+                break
+            except (psycopg.OperationalError, psycopg.InterfaceError) as exc:
+                if attempt or not self.db.recover_transaction(exc):
+                    raise
         return max(self.checkpoint(source_id), self.poll_marker(source_id))
 
     def skip_unprocessed_on_start(self):
