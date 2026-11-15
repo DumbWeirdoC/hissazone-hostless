@@ -20,8 +20,7 @@ from telethon.sessions import StringSession
 from telethon.errors import MessageNotModifiedError
 
 from ai_rewriter import AIRewriterError, AIServiceError
-from groq_transport_v27 import cooldown_remaining as groq_cooldown_remaining
-from editorial_pipeline_v31 import process_news_v31  # V31 SINGLE_PASS_EDITORIAL
+from editorial_v332 import route_news, render_news
 from safe_ai_fallback_v322 import make_review_fallback  # V322 SAFE_AI_FALLBACK
 from rejected_ai_preview_v323 import format_rejected_preview  # V326 CLEAN_DUAL_PREVIEWS
 from review_presentation_v326 import clean_post_preview, ai_review_text
@@ -317,7 +316,7 @@ async def initialize_source_cursors(reader, store, sources, queue_group, *, mode
 
 
 async def main():
-    log.info('HISSAZONE V32.9 COLLOQUIAL_NEWS booting')
+    log.info('HISSAZONE V33.2 GEMINI_FIRST booting')
     api_id = int(required('API_ID'))
     api_hash = required('API_HASH')
     bot_token = required('BOT_TOKEN')
@@ -328,8 +327,6 @@ async def main():
     if not approvers:
         raise ValueError('APPROVER_IDS cannot be empty')
     retry_sec = max(1, float(os.getenv('AI_RETRY_SECONDS', '5')))
-    # V326: initialise cooldown after opening the persistent Store.
-    ai_pause_seconds = max(60, int(os.getenv('GROQ_FAILURE_PAUSE_SECONDS', '300')))
     max_ai_attempts = max(1, min(5, int(os.getenv('AI_MAX_ATTEMPTS', '2'))))
     poll_sec = max(0.5, float(os.getenv('WORKER_POLL_SECONDS', '1')))
     channel_poll_sec = max(5.0, float(os.getenv('CHANNEL_POLL_SECONDS', '10')))
@@ -351,12 +348,11 @@ async def main():
     while True:
         try:
             store = Store()
-            ai_pause_until = store.ai_pause_until()
             break
         except DatabaseUnavailableError as exc:
             log.warning('PostgreSQL unavailable at startup; trying again in 15s: %s', exc)
             await asyncio.sleep(15)
-    log.info('HISSAZONE V33.1 DB_RECONNECT ready; PostgreSQL connected')
+    log.info('HISSAZONE V33.2 GEMINI_FIRST ready; PostgreSQL connected')
     # Hostless has ephemeral local files. Keep sessions in protected env variables.
     reader = TelegramClient(StringSession(required('READER_SESSION')), api_id, api_hash)
     bot = TelegramClient(StringSession(os.getenv('PUBLISHER_SESSION', '')), api_id, api_hash)
@@ -486,29 +482,20 @@ async def main():
                              body_format='html', state='queued')
 
         async def prepare_ai(post):
-            # V31: one combined Groq pass for long news; short single-claim
-            # posts are preserved locally without rewrite/proofread calls.
             cleaned = clean_source_text(post['body'], rules)
-            title, body, credit, kind, emoji, api_calls = await asyncio.to_thread(
-                process_news_v31, cleaned,
+            result, provider = await route_news(store, cleaned,
                 channel_name=post['source_name'],
                 channel_username=source_map[post['source_id']][2],
                 original_source_text=post['body'],
-                model=os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b'),
-                endpoint='groq-api',
-                timeout=int(os.getenv('GROQ_TIMEOUT', '40')),
-                emoji_enabled=os.getenv('HEADLINE_EMOJI_ENABLED', 'true').strip().lower()
-                    not in ('0', 'false', 'no', 'off'),
             )
-            credit = bilingual_credit(credit)
-            formatted = format_post(title + '\n\n' + body, post['source_name'], rules,
-                                    source_credit=credit, headline_emoji=emoji)
+            credit = result['credit']
+            formatted = render_news(result, rules)
             if not formatted:
                 raise AIRewriterError('Empty formatted output')
             store.change(post['id'], body=formatted, body_format='html',
                          source_credit=credit, state='queued', next_retry_at=0)
-            log.info('V31 processed draft #%s (credited to %s: %s; Groq calls=%s)',
-                     post['id'], kind, credit, api_calls)
+            log.info('V33.2 processed draft #%s (provider=%s; source=%s)',
+                     post['id'], provider, result['kind'])
 
         async def prepare_review_fallback(post, reason):
             # V322: never trust model output after a validation/network failure.
@@ -605,7 +592,6 @@ async def main():
                          len(media_batches(items)))
 
         async def worker():
-            nonlocal ai_pause_until
             db_error_last_log = 0.0
             while True:
                 try:
@@ -636,13 +622,6 @@ async def main():
                                 store.change(post['id'], state='needs_attention', next_retry_at=0)
                                 log.exception('V322 original fallback unavailable for #%s', post['id'])
                             continue
-                        if time.time() < ai_pause_until:
-                            try:
-                                await prepare_review_fallback(post, 'Groq temporary cooldown')
-                            except Exception:
-                                store.change(post['id'], state='needs_attention', next_retry_at=0)
-                                log.exception('V322 cooldown fallback unavailable for #%s', post['id'])
-                            continue
                         # Persist BEFORE the request; no second AI call on restart.
                         store.change(post['id'], ai_attempts=1)
                         try:
@@ -650,22 +629,6 @@ async def main():
                         except asyncio.CancelledError:
                             raise
                         except (AIRewriterError, AIServiceError) as exc:
-                            why = str(exc)
-                            # Validation failures (including altered quotations)
-                            # should not cause a second token-consuming request.
-                            # Network/quota failures also pause AI for subsequent
-                            # posts, while they proceed to human review locally.
-                            if (isinstance(exc, AIServiceError) or
-                                    'HTTP 429' in why or 'RESOURCE_EXHAUSTED' in why or
-                                    'network timeout' in why.lower()):
-                                wait_seconds = ai_pause_seconds
-                                if 'HTTP 429' in why or 'RESOURCE_EXHAUSTED' in why:
-                                    wait_seconds = max(wait_seconds, groq_cooldown_remaining())
-                                ai_pause_until = max(ai_pause_until,
-                                                     time.time() + wait_seconds)
-                                store.set_ai_pause_until(ai_pause_until)
-                                log.warning('V326 Groq paused for %.0fs (quota/network): %s',
-                                            wait_seconds, why[:160])
                             try:
                                 await prepare_review_fallback(post, exc)
                             except Exception:

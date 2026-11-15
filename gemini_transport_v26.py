@@ -9,6 +9,8 @@ import logging
 import os
 import re
 import time
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -19,7 +21,47 @@ _cooldown_until = 0.0  # no further HTTP requests during a rate-limit hold
 
 
 class GeminiTransportError(RuntimeError):
-    pass
+    def __init__(self, message, *, retry_at=None):
+        super().__init__(message)
+        self.retry_at = retry_at
+
+
+class GeminiOutputError(GeminiTransportError):
+    """A completed but unusable model answer; don't run it through another AI."""
+
+
+def pacific_day(now=None):
+    return datetime.fromtimestamp(time.time() if now is None else now,
+                                  ZoneInfo('America/Los_Angeles')).date().isoformat()
+
+
+def next_daily_reset(now=None):
+    local = datetime.fromtimestamp(time.time() if now is None else now,
+                                   ZoneInfo('America/Los_Angeles'))
+    return (local + timedelta(days=1)).replace(hour=0, minute=0, second=0,
+                                                microsecond=0).timestamp()
+
+
+def _rate_limit_retry(exc):
+    now = time.time()
+    delay = max(15, int(os.getenv('GEMINI_QUOTA_RETRY_SECONDS', '60')))
+    daily = False
+    try:
+        raw = json.loads(exc.read(65536))
+        error = raw.get('error', {})
+        detail = json.dumps(error, ensure_ascii=False).lower()
+        daily = any(x in detail for x in ('perday', 'per_day', 'per day', 'daily quota', 'quota_exceeded'))
+        for item in error.get('details', []):
+            retry = str(item.get('retryDelay', ''))
+            if re.fullmatch(r'\d+(?:\.\d+)?s', retry):
+                delay = max(delay, float(retry[:-1]))
+    except (ValueError, TypeError, AttributeError, OSError):
+        pass
+    try:
+        delay = max(delay, float(exc.headers.get('Retry-After', 0)))
+    except (ValueError, TypeError, AttributeError):
+        pass
+    return max(now + delay, next_daily_reset(now)) if daily else now + delay
 
 
 def check_ready(_ignored_endpoint: str = '') -> None:
@@ -62,8 +104,9 @@ def build_request(payload: dict) -> dict:
     # Respect existing task-specific budgets, without accepting arbitrary huge values.
     cfg['maxOutputTokens'] = max(200, min(4096, int(options.get('num_predict', 1300))))
     # On the Flash-Lite family MINIMAL reasoning keeps latency low.
-    level = os.getenv('GEMINI_THINKING_LEVEL', 'minimal').strip().lower()
-    if level in ('minimal', 'low', 'medium', 'high'):
+    level = os.getenv('GEMINI_THINKING_LEVEL', 'low').strip().lower()
+    model = os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite').strip()
+    if model.startswith('gemini-3') and level in ('minimal', 'low', 'medium', 'high'):
         cfg['thinkingConfig'] = {'thinkingLevel': level.upper()}
     schema = payload.get('format')
     if isinstance(schema, dict) and schema.get('type') == 'object':
@@ -84,12 +127,12 @@ def _extract_text(result: dict) -> str:
         parts = candidate.get('content', {}).get('parts', [])
         texts = [part['text'] for part in parts if isinstance(part, dict)
                  and isinstance(part.get('text'), str) and not part.get('thought', False)]
-        if texts:
+        if texts and candidate.get('finishReason', 'STOP') == 'STOP':
             return '\n'.join(texts).strip()
         reason = candidate.get('finishReason', 'NO_TEXT')
     except (LookupError, TypeError, AttributeError):
         reason = 'NO_CANDIDATES'
-    raise GeminiTransportError('Gemini returned no usable text (' + str(reason)[:35] + ')')
+    raise GeminiOutputError('Gemini returned no usable text (' + str(reason)[:35] + ')')
 
 
 def make_request(_endpoint: str, payload: dict, timeout: int = 45) -> dict:
@@ -117,8 +160,9 @@ def make_request(_endpoint: str, payload: dict, timeout: int = 45) -> dict:
     except HTTPError as exc:
         # Do not include response text, URLs, request headers or API key in errors.
         if exc.code == 429:
-            _cooldown_until = time.monotonic() + max(30, min(86400, int(os.getenv('GEMINI_QUOTA_RETRY_SECONDS', '300'))))
-            raise GeminiTransportError('Gemini HTTP 429 RESOURCE_EXHAUSTED (quota or rate limit)') from exc
+            retry_at = _rate_limit_retry(exc)
+            _cooldown_until = time.monotonic() + max(0, retry_at - time.time())
+            raise GeminiTransportError('Gemini HTTP 429 RESOURCE_EXHAUSTED (quota or rate limit)', retry_at=retry_at) from None
         if exc.code in (401, 403):
             raise GeminiTransportError('Gemini authentication/access denied (HTTP %s)' % exc.code) from exc
         if exc.code == 404:
@@ -136,4 +180,5 @@ def make_request(_endpoint: str, payload: dict, timeout: int = 45) -> dict:
     LOG.info('Gemini task completed: model=%s elapsed=%.2fs output_tokens=%s',
              model, time.monotonic() - began, tokens)
     return {'response': result_text, 'eval_count': tokens,
+            'prompt_count': usage.get('promptTokenCount', 0) if isinstance(usage, dict) else 0,
             'done_reason': 'stop'}

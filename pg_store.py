@@ -189,6 +189,26 @@ class Store:
             ON CONFLICT (key) DO UPDATE SET value=GREATEST(runtime_settings.value, EXCLUDED.value)''',
             ('groq_pause_until', float(when)))
 
+    def gemini_pause_until(self):
+        row = self.db.execute('SELECT value FROM runtime_settings WHERE key=%s',
+                              ('gemini_pause_until',)).fetchone()
+        return float(row['value']) if row else 0.0
+
+    def set_gemini_pause_until(self, when):
+        self.db.execute('''INSERT INTO runtime_settings (key,value) VALUES (%s,%s)
+            ON CONFLICT (key) DO UPDATE SET value=GREATEST(runtime_settings.value, EXCLUDED.value)''',
+            ('gemini_pause_until', float(when)))
+
+    def reserve_gemini_request(self, day, limit):
+        """Atomic conservative reservation BEFORE a call; survives restarts."""
+        if limit <= 0:
+            return False
+        row = self.db.execute('''INSERT INTO runtime_settings (key,value) VALUES (%s,1)
+            ON CONFLICT (key) DO UPDATE SET value=runtime_settings.value+1
+            WHERE runtime_settings.value < %s RETURNING value''',
+            ('gemini_requests:' + day, int(limit))).fetchone()
+        return row is not None
+
     def checkpoint(self, source_id):
         row = self.db.execute('SELECT last_id FROM checkpoints WHERE source_id=%s',
                               (source_id,)).fetchone()
