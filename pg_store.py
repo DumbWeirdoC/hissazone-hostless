@@ -165,6 +165,10 @@ class Store:
             'review_cleaned_v328': 'BIGINT NOT NULL DEFAULT 0',
             'ai_candidate_body': "TEXT NOT NULL DEFAULT ''",
             'selected_variant': "TEXT NOT NULL DEFAULT ''",
+            'compare_snapshot': "TEXT NOT NULL DEFAULT ''",
+            'compare_outcome': "TEXT NOT NULL DEFAULT ''",
+            'compare_reason': "TEXT NOT NULL DEFAULT ''",
+            'compare_preview_id': 'BIGINT',
         }
         for name, declaration in columns.items():
             # Names from hard-coded constants only; safe to interpolate.
@@ -251,7 +255,8 @@ class Store:
         result = self.db.execute('''UPDATE posts SET state='skipped_on_start', next_retry_at=0
             WHERE state IN ('await_media','await_ai','queued')
             AND NOT (state='queued' AND (ai_preview_id IS NOT NULL OR preview_id IS NOT NULL
-                     OR ai_intro_id IS NOT NULL OR original_intro_id IS NOT NULL))''')
+                     OR ai_intro_id IS NOT NULL OR original_intro_id IS NOT NULL
+                     OR compare_preview_id IS NOT NULL))''')
         return result.rowcount
 
     def enqueue(self, source_id, message_id, name, url, text, *, state, media_ids=None):
@@ -279,7 +284,8 @@ class Store:
                    'album_caption_target_id', 'ai_attempts', 'ai_review_fallback',
                    'ai_rejected_preview', 'ai_rejected_sent', 'ai_preview_id',
                    'ai_candidate_body', 'selected_variant',
-                   'ai_intro_id', 'original_intro_id', 'review_cleaned_v328'}
+                   'ai_intro_id', 'original_intro_id', 'review_cleaned_v328',
+                   'compare_snapshot', 'compare_outcome', 'compare_reason', 'compare_preview_id'}
         if not fields or set(fields) - allowed:
             raise ValueError('Unexpected database update fields')
         keys = list(fields)
