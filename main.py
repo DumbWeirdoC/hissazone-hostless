@@ -21,7 +21,6 @@ from telethon.errors import MessageNotModifiedError
 
 from ai_rewriter import AIRewriterError, AIServiceError
 from editorial_v332 import route_news, render_news
-from gemini_compare_v334 import send_comparison
 from safe_ai_fallback_v322 import make_review_fallback  # V322 SAFE_AI_FALLBACK
 from rejected_ai_preview_v323 import format_rejected_preview  # V326 CLEAN_DUAL_PREVIEWS
 from review_presentation_v326 import clean_post_preview, ai_review_text
@@ -330,7 +329,6 @@ async def main():
     retry_sec = max(1, float(os.getenv('AI_RETRY_SECONDS', '5')))
     max_ai_attempts = max(1, min(5, int(os.getenv('AI_MAX_ATTEMPTS', '2'))))
     poll_sec = max(0.5, float(os.getenv('WORKER_POLL_SECONDS', '1')))
-    compare_enabled = os.getenv('GEMINI_COMPARE_PREVIEWS', '1').strip().lower() in {'1','true','yes','on'}
     channel_poll_sec = max(5.0, float(os.getenv('CHANNEL_POLL_SECONDS', '10')))
     album_settle_sec = max(0.0, float(os.getenv('ALBUM_SETTLE_SECONDS', '3')))
     max_media_bytes = max(1, int(os.getenv('MAX_MEDIA_MB', '200'))) * 1024 * 1024
@@ -485,22 +483,18 @@ async def main():
 
         async def prepare_ai(post):
             cleaned = clean_source_text(post['body'], rules)
-            def record_gemini(snapshot):
-                store.change(post['id'], compare_snapshot=json.dumps(snapshot, ensure_ascii=False))
             result, provider = await route_news(store, cleaned,
                 channel_name=post['source_name'],
                 channel_username=source_map[post['source_id']][2],
                 original_source_text=post['body'],
-                observe=record_gemini if compare_enabled else None,
             )
             credit = result['credit']
             formatted = render_news(result, rules)
             if not formatted:
                 raise AIRewriterError('Empty formatted output')
-            comparison = {'compare_outcome': provider, 'compare_reason': ''} if compare_enabled else {}
             store.change(post['id'], body=formatted, body_format='html',
-                         source_credit=credit, state='queued', next_retry_at=0, **comparison)
-            log.info('V33.4 processed draft #%s (provider=%s; source=%s)',
+                         source_credit=credit, state='queued', next_retry_at=0)
+            log.info('V33.7 processed draft #%s (provider=%s; source=%s)',
                      post['id'], provider, result['kind'])
 
         async def prepare_review_fallback(post, reason):
@@ -528,12 +522,11 @@ async def main():
                     # Complete rejected response: manual approval is required.
                     # Incomplete previews require Edit before publication.
                     ai_candidate_body = candidate_preview
-            comparison = {'compare_outcome': 'fallback', 'compare_reason': str(reason)[:500]} if compare_enabled else {}
             store.change(post['id'], body=formatted, body_format='html',
                          source_credit=credit, ai_review_fallback=1,
                          ai_rejected_preview=candidate_preview, ai_rejected_sent=0,
                          ai_preview_id=None, ai_candidate_body=ai_candidate_body,
-                         selected_variant='', state='queued', next_retry_at=0, **comparison)
+                         selected_variant='', state='queued', next_retry_at=0)
             log.warning('V322 draft #%s sent for HUMAN review from original (reason: %s)',
                         post['id'], str(reason)[:160])
 
@@ -580,15 +573,7 @@ async def main():
                 # AI/original labels, introductory messages, or rejection reasons.
                 # Preview IDs are persisted for safe retry and independent buttons.
                 post = store.get(post_id)
-                # In comparison mode, send genuine Gemini response first
-                # (even when rejected), then only the canonical final draft.
-                # The diagnostic has no approval buttons and its ID is never
-                # handled by Store.by_preview or publication logic.
-                comparing = bool(post.get('compare_outcome'))
-                if comparing:
-                    await send_comparison(bot, review_peer, store, post)
-                    post = store.get(post_id)
-                ai_payload = '' if comparing else ai_review_text(post, rules)
+                ai_payload = ai_review_text(post, rules)
                 if ai_payload and not post['ai_preview_id']:
                     ai_msg = await bot.send_message(
                         review_peer, ai_payload,

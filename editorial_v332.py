@@ -179,8 +179,7 @@ def render_news(result, rules):
     return '\n\n'.join(blocks)
 
 
-async def route_news(store, news, *, channel_name, channel_username=None, original_source_text=None,
-                     observe=None):
+async def route_news(store, news, *, channel_name, channel_username=None, original_source_text=None):
     """Try Gemini at most once, then one Groq call if Gemini is unavailable.
 
     A valid transport response with invalid editorial data goes to human review,
@@ -191,33 +190,19 @@ async def route_news(store, news, *, channel_name, channel_username=None, origin
     forced = forced_credit(channel_name, channel_username, original_source_text)
     now = time.time()
     limit = int(os.getenv('GEMINI_DAILY_LIMIT', '500'))
-    def note(status, *, raw='', reason=''):
-        if observe is not None:
-            observe({'status': status, 'raw': raw, 'reason': reason})
-
-    if not os.getenv('GEMINI_API_KEY', '').strip():
-        note('skipped', reason='GEMINI_API_KEY not configured')
-    elif now < store.gemini_pause_until():
-        note('skipped', reason='Gemini cooldown active')
-    elif not store.reserve_gemini_request(gemini.pacific_day(now), limit):
-        note('skipped', reason='Gemini daily request limit reached')
-    else:
+    if (os.getenv('GEMINI_API_KEY', '').strip() and now >= store.gemini_pause_until()
+            and store.reserve_gemini_request(gemini.pacific_day(now), limit)):
         try:
             outer = await asyncio.to_thread(gemini.make_request, 'gemini-api',
                                             make_payload(news, provider='gemini'),
                                             int(os.getenv('GEMINI_TIMEOUT', '45')))
         except gemini.GeminiOutputError as exc:
-            note('output_error', raw=getattr(exc, 'raw_response', ''), reason=str(exc))
             raise AIRewriterError(str(exc)) from exc
         except gemini.GeminiTransportError as exc:
             until = exc.retry_at or time.time() + max(15, int(os.getenv('GEMINI_FAILURE_PAUSE_SECONDS', '120')))
             store.set_gemini_pause_until(until)
             LOG.warning('Gemini unavailable; using Groq: %s', exc)
-            note('unavailable', reason=str(exc))
         else:
-            # Persist the actual model output BEFORE any decoding, source
-            # verification, factual validation or local rendering is attempted.
-            note('received', raw=outer.get('response', ''))
             return gemini_editorial.decode_result(outer, news, forced=forced), 'gemini'
     if not os.getenv('GROQ_API_KEY', '').strip() or time.time() < store.ai_pause_until():
         raise AIRewriterError('Both AI providers unavailable; manual review')

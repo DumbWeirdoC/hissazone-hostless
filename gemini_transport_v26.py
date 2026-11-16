@@ -122,7 +122,6 @@ def build_request(payload: dict) -> dict:
 
 
 def _extract_text(result: dict) -> str:
-    texts = []
     try:
         candidate = result['candidates'][0]
         parts = candidate.get('content', {}).get('parts', [])
@@ -133,11 +132,7 @@ def _extract_text(result: dict) -> str:
         reason = candidate.get('finishReason', 'NO_TEXT')
     except (LookupError, TypeError, AttributeError):
         reason = 'NO_CANDIDATES'
-    err = GeminiOutputError('Gemini returned no usable text (' + str(reason)[:35] + ')')
-    # Useful when the model hit MAX_TOKENS: still rejected, but the comparison
-    # preview can show its actual partial output instead of losing it.
-    err.raw_response = '\n'.join(texts).strip()
-    raise err
+    raise GeminiOutputError('Gemini returned no usable text (' + str(reason)[:35] + ')')
 
 
 def make_request(_endpoint: str, payload: dict, timeout: int = 45) -> dict:
