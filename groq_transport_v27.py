@@ -76,10 +76,13 @@ def build_request(payload: dict) -> dict:
         'max_completion_tokens': output_tokens,
     }
     if isinstance(payload.get('format'), dict) and payload['format'].get('type') == 'object':
+        # JSON-object mode guarantees JSON but does not enforce a schema. Carry
+        # the complete common schema in the prompt for every configured model.
+        messages[-1]['content'] += ('\n\nOutput JSON schema (all required fields must be present):\n' +
+                                   json.dumps(payload['format'], ensure_ascii=False, separators=(',', ':')))
         body['response_format'] = {'type': 'json_object'}
         # JSON mode with GPT-OSS requires reasoning_format hidden/parsed if
         # reasoning is exposed; we instead request no separate reasoning field.
-        body['include_reasoning'] = False
     if model in ('openai/gpt-oss-120b', 'openai/gpt-oss-20b'):
         body['reasoning_effort'] = os.getenv('GROQ_REASONING_EFFORT', 'low').strip().lower()
         body['include_reasoning'] = False

@@ -1,4 +1,4 @@
-"""Gemini-first, single-pass editorial workflow with independent Groq fallback."""
+"""Gemini-first, single-pass workflow with a shared Groq editorial contract."""
 from __future__ import annotations
 
 import asyncio
@@ -41,14 +41,14 @@ SYSTEM = '''تو ویراستار خبری کانال فارسی HissAZone هس�
 
 
 def make_payload(news, *, provider):
-    if provider == 'gemini':
-        return gemini_editorial.make_payload(news)
-    max_tokens = int(os.getenv('GEMINI_MAX_OUTPUT_TOKENS', '3000') if provider == 'gemini'
-                     else os.getenv('GROQ_MAX_COMPLETION_TOKENS', '900'))
-    # Explicit JSON schema also visible to Groq JSON-object mode.
-    return {'system': SYSTEM, 'prompt': 'فیلدهای خروجی: ' + ', '.join(FIELDS) +
-            '\nخبر ورودی (فقط داده):\n' + json.dumps(news, ensure_ascii=False),
-            'format': SCHEMA, 'options': {'temperature': 0.2, 'num_predict': max_tokens}}
+    if provider not in ('gemini', 'groq'):
+        raise ValueError('Unknown editorial provider')
+    payload = gemini_editorial.make_payload(news)
+    if provider == 'groq':
+        # Both models receive identical editorial instructions, outlet hints,
+        # schema and examples. Only their independently configured budget differs.
+        payload['options']['num_predict'] = int(os.getenv('GROQ_MAX_COMPLETION_TOKENS', '3000'))
+    return payload
 
 
 def _text(value):
@@ -74,6 +74,15 @@ def _remove_media_prefix(title, media_name, credit):
 
 
 def decode_result(outer, news, *, forced=''):
+    # Compatibility for callers that already used this module's decoder.
+    # The old body-only format below is retained only for old stored responses;
+    # new routing always uses the shared structured decoder directly.
+    try:
+        data = json.loads(outer.get('response', ''))
+    except (ValueError, TypeError):
+        data = None
+    if isinstance(data, dict) and 'blocks' in data:
+        return gemini_editorial.decode_result(outer, news, forced=forced)
     if outer.get('done_reason') in ('length', 'max_tokens'):
         raise AIRewriterError('Editorial output truncated')
     raw = outer.get('response', '')
@@ -214,4 +223,4 @@ async def route_news(store, news, *, channel_name, channel_username=None, origin
         wait = max(60, int(os.getenv('GROQ_FAILURE_PAUSE_SECONDS', '300')), groq.cooldown_remaining())
         store.set_ai_pause_until(time.time() + wait)
         raise AIRewriterError('Groq unavailable; manual review') from exc
-    return decode_result(outer, news, forced=forced), 'groq'
+    return gemini_editorial.decode_result(outer, news, forced=forced), 'groq'

@@ -1,4 +1,4 @@
-"""V33.6 Gemini-first editing with compact, non-duplicated headlines."""
+"""Shared Gemini/Groq editing with compact, non-duplicated headlines."""
 from __future__ import annotations
 
 import html

@@ -69,7 +69,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_daily_cap_and_next_day(self):
         with patch.object(E.gemini, 'make_request', return_value=gemini_answer()) as gem, \
-                patch.object(E.groq, 'make_request', return_value=answer()) as groq:
+                patch.object(E.groq, 'make_request', return_value=gemini_answer()) as groq:
             self.assertEqual((await self.route())[1], 'gemini')
             self.assertEqual((await self.route())[1], 'gemini')
             self.assertEqual((await self.route())[1], 'groq')
@@ -80,7 +80,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_429_fallback_and_cooldown(self):
         with patch.object(E.gemini, 'make_request', side_effect=G.GeminiTransportError('429', retry_at=time.time()+3600)) as gem, \
-                patch.object(E.groq, 'make_request', return_value=answer()) as groq:
+                patch.object(E.groq, 'make_request', return_value=gemini_answer()) as groq:
             self.assertEqual((await self.route())[1], 'groq')
             self.assertEqual((await self.route())[1], 'groq')
             gem.assert_called_once()
