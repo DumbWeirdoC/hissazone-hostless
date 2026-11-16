@@ -9,6 +9,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import editorial_v332 as E
+import editorial_gemini_v333 as V333
 import gemini_transport_v26 as G
 from ai_rewriter import AIRewriterError
 from formatter import load_rules
@@ -22,6 +23,12 @@ def answer(**kwargs):
     data.update(headline=NEWS, tag='#خبر', emoji='📚', source_type='none')
     data.update(kwargs)
     return {'response': json.dumps(data, ensure_ascii=False), 'done_reason': 'stop'}
+
+def gemini_answer(**kwargs):
+    data = dict.fromkeys(V333.FIELDS, '')
+    data.update(headline=NEWS, tag='#خبر', emoji='📚', source_type='none', people=[], blocks=[])
+    data.update(kwargs)
+    return {'response': json.dumps(data, ensure_ascii=False), 'done_reason':'stop'}
 
 
 class Store:
@@ -50,7 +57,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
         return await E.route_news(self.store, NEWS, channel_name='Reposter')
 
     async def test_short_news_one_gemini_call_no_groq(self):
-        with patch.object(E.gemini, 'make_request', return_value=answer()) as gem, \
+        with patch.object(E.gemini, 'make_request', return_value=gemini_answer()) as gem, \
                 patch.object(E.groq, 'make_request') as groq:
             result, provider = await self.route()
             self.assertEqual(provider, 'gemini')
@@ -61,7 +68,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn('pin', payload['format']['required'])
 
     async def test_daily_cap_and_next_day(self):
-        with patch.object(E.gemini, 'make_request', return_value=answer()) as gem, \
+        with patch.object(E.gemini, 'make_request', return_value=gemini_answer()) as gem, \
                 patch.object(E.groq, 'make_request', return_value=answer()) as groq:
             self.assertEqual((await self.route())[1], 'gemini')
             self.assertEqual((await self.route())[1], 'gemini')
@@ -80,7 +87,7 @@ class RoutingTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(groq.call_count, 2)
         self.store.gemini_pause = 0
         self.store.groq_pause = time.time()+3600
-        with patch.object(E.gemini, 'make_request', return_value=answer()) as gem:
+        with patch.object(E.gemini, 'make_request', return_value=gemini_answer()) as gem:
             self.assertEqual((await self.route())[1], 'gemini')
 
     async def test_invalid_answer_does_not_consume_second_request(self):
@@ -141,7 +148,7 @@ class FormatTests(unittest.TestCase):
     def test_gemini_request_schema(self):
         body = G.build_request(E.make_payload(NEWS, provider='gemini'))
         self.assertEqual(body['generationConfig']['responseMimeType'], 'application/json')
-        self.assertEqual(body['generationConfig']['responseSchema']['properties']['tag']['enum'], list(E.TAGS))
+        self.assertEqual(body['generationConfig']['responseSchema']['properties']['tag']['enum'], list(V333.TAGS))
 
 
 if __name__ == '__main__': unittest.main()

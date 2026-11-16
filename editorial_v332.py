@@ -11,6 +11,7 @@ import time
 
 import gemini_transport_v26 as gemini
 import groq_transport_v27 as groq
+import editorial_gemini_v333 as gemini_editorial
 from ai_rewriter import AIRewriterError
 from ai_source import _validate as validate_source
 from ai_proofreader import _NUMBERS, _DIGITS, _QUOTE
@@ -40,6 +41,8 @@ SYSTEM = '''تو ویراستار خبری کانال فارسی HissAZone هس�
 
 
 def make_payload(news, *, provider):
+    if provider == 'gemini':
+        return gemini_editorial.make_payload(news)
     max_tokens = int(os.getenv('GEMINI_MAX_OUTPUT_TOKENS', '3000') if provider == 'gemini'
                      else os.getenv('GROQ_MAX_COMPLETION_TOKENS', '900'))
     # Explicit JSON schema also visible to Groq JSON-object mode.
@@ -158,6 +161,8 @@ def decode_result(outer, news, *, forced=''):
 
 def render_news(result, rules):
     """Only the first line has bold. Every value from AI is HTML-escaped."""
+    if 'blocks' in result:
+        return gemini_editorial.render_news(result, rules)
     e = html.escape
     title = e(result['title'])
     blocks = [f"<b>{e(result['tag'])} | {e(result['emoji'])} {title}</b>"]
@@ -198,7 +203,7 @@ async def route_news(store, news, *, channel_name, channel_username=None, origin
             store.set_gemini_pause_until(until)
             LOG.warning('Gemini unavailable; using Groq: %s', exc)
         else:
-            return decode_result(outer, news, forced=forced), 'gemini'
+            return gemini_editorial.decode_result(outer, news, forced=forced), 'gemini'
     if not os.getenv('GROQ_API_KEY', '').strip() or time.time() < store.ai_pause_until():
         raise AIRewriterError('Both AI providers unavailable; manual review')
     try:
