@@ -21,10 +21,13 @@ from telethon.errors import MessageNotModifiedError
 
 from ai_rewriter import AIRewriterError, AIServiceError
 from editorial_v332 import route_news, render_news
+from gemini_transport_v26 import pacific_day
+from review_tools_v338 import original_preview, original_parts, status_text
 from safe_ai_fallback_v322 import make_review_fallback  # V322 SAFE_AI_FALLBACK
 from rejected_ai_preview_v323 import format_rejected_preview  # V326 CLEAN_DUAL_PREVIEWS
 from review_presentation_v326 import clean_post_preview, ai_review_text
-from manual_edit import render_preserving_edit
+from review_edit_v339 import (PROMPT_FIELDS, full_variant_html, edit_prompt_text,
+                             prompt_variant, render_review_edit, replace_command)
 from source_credit_policy import unattributed_credit
 from telegram_server_copy import stage_batch, staged_batches, copy_batch, edit_copied_caption
 from formatter import (clean_source_text, delivery_parts, format_post, html_to_text,
@@ -126,8 +129,9 @@ def buttons(post_id, variant='original'):
     """Each preview owns its buttons and keeps its own choice."""
     suffix = '_ai' if variant == 'ai' else ''
     return [[Button.inline('✅ Publish', f'publish{suffix}:{post_id}'.encode()),
-             Button.inline('✏️ Edit', f'edit{suffix}:{post_id}'.encode()),
-             Button.inline('❌ Reject', f'reject{suffix}:{post_id}'.encode())]]
+             Button.inline('✏️ Edit', f'edit{suffix}:{post_id}'.encode())],
+            [Button.inline('❌ Reject', f'reject{suffix}:{post_id}'.encode()),
+             Button.inline('📄 نمایش اصل', f'original{suffix}:{post_id}'.encode())]]
 
 
 
@@ -494,7 +498,7 @@ async def main():
                 raise AIRewriterError('Empty formatted output')
             store.change(post['id'], body=formatted, body_format='html',
                          source_credit=credit, state='queued', next_retry_at=0)
-            log.info('V33.7 processed draft #%s (provider=%s; source=%s)',
+            log.info('V33.8 processed draft #%s (provider=%s; source=%s)',
                      post['id'], provider, result['kind'])
 
         async def prepare_review_fallback(post, reason):
@@ -729,6 +733,23 @@ async def main():
             except Exception:
                 log.exception('Could not send review outcome #%s', post['id'])
 
+        @bot.on(events.NewMessage(chats=review_id, pattern=r'^/status(?:@[A-Za-z0-9_]+)?\s*$'))
+        async def on_status(event):
+            if event.sender_id not in approvers:
+                return
+            command = event.raw_text.strip().split()[0]
+            if '@' in command and command.split('@', 1)[1].lower() != (bot_me.username or '').lower():
+                return
+            day = pacific_day()
+            try:
+                text = status_text(store.review_status(day), day=day,
+                    limit=int(os.getenv('GEMINI_DAILY_LIMIT', '500')), now=time.time(),
+                    gemini_configured=bool(os.getenv('GEMINI_API_KEY', '').strip()),
+                    groq_configured=bool(os.getenv('GROQ_API_KEY', '').strip()))
+            except DatabaseUnavailableError:
+                text = 'دیتابیس فعلاً در دسترس نیست؛ وضعیت صف قابل خواندن نیست.'
+            await event.reply(text, parse_mode=None, link_preview=False)
+
         @bot.on(events.CallbackQuery)
         async def on_action(event):
             if event.chat_id != review_id or event.sender_id not in approvers:
@@ -742,8 +763,20 @@ async def main():
                 return
             variant = 'ai' if action.endswith('_ai') else 'original'
             action = action[:-3] if variant == 'ai' else action
-            if action not in ('publish', 'edit', 'reject'):
+            if action not in ('publish', 'edit', 'reject', 'original'):
                 await event.answer('Unknown action')
+                return
+            if action == 'original':
+                async with decision_lock:
+                    post = store.get(pid)
+                    expected = (post.get('ai_preview_id') if variant == 'ai' else post.get('preview_id')) if post else None
+                    text = original_preview(post, message_id=event.message_id) if expected == event.message_id else None
+                if text is None:
+                    await event.answer('This draft has already been handled', alert=True)
+                    return
+                await event.answer()
+                for part in original_parts(text):
+                    await bot.send_message(review_peer, part, parse_mode=None, link_preview=False)
                 return
             async with decision_lock:
                 post = store.get(pid)
@@ -751,8 +784,44 @@ async def main():
                 if not post or post['state'] != 'pending' or correct_preview != event.message_id:
                     await event.answer('This draft has already been handled', alert=True)
                     return
+                if post.get('edit_sync_variant'):
+                    # A prior edit reached storage before Telegram acknowledged
+                    # the preview. Repair that exact preview, then ask for a new
+                    # deliberate click; never publish in the recovery action.
+                    dirty = post['edit_sync_variant']
+                    sync_id = post.get('ai_preview_id') if dirty == 'ai' else post.get('preview_id')
+                    candidate = dict(post)
+                    candidate.update(body=full_variant_html(post, dirty, rules), body_format='html')
+                    try:
+                        try:
+                            await bot.edit_message(review_peer, sync_id, preview_text(candidate),
+                                buttons=buttons(pid, dirty), parse_mode='html', link_preview=False)
+                        except MessageNotModifiedError:
+                            pass
+                        store.change(pid, edit_sync_variant='')
+                    except Exception:
+                        log.exception('Could not synchronize edited preview #%s', pid)
+                        await event.answer('همگام‌سازی ویرایش کامل نشد؛ دوباره همین دکمه رو بزن.', alert=True)
+                        return
+                    await event.answer('پیش‌نمایش با متن ذخیره‌شده هماهنگ شد؛ برای ادامه دوباره دکمه رو بزن.', alert=True)
+                    return
+                if post.get('next_chunk', 0) and action in ('edit', 'reject'):
+                    await event.answer('بخشی از خبر منتشر شده؛ ویرایش یا ردش ممکن نیست. انتشار همین نسخه رو تکمیل کن یا کانال رو دستی بررسی کن.', alert=True)
+                    return
                 if action == 'edit':
-                    await event.answer('Reply to THIS preview with the FULL final post. No automatic sections will be added.', alert=True)
+                    await event.answer()
+                    try:
+                        prompt = await bot.send_message(review_peer,
+                            edit_prompt_text(pid, event.sender_id), reply_to=correct_preview,
+                            buttons=Button.force_reply(single_use=True, selective=True),
+                            parse_mode='html', link_preview=False)
+                        id_field, user_field = PROMPT_FIELDS[variant]
+                        store.change(pid, **{id_field: prompt.id, user_field: event.sender_id})
+                    except Exception:
+                        log.exception('Could not start edit prompt for draft #%s', pid)
+                        await bot.send_message(review_peer,
+                            'درخواست ویرایش ثبت نشد؛ دکمه Edit رو دوباره بزن یا مستقیم به پیش‌نمایش خبر پاسخ بده.',
+                            parse_mode=None)
                     return
                 if action == 'reject':
                     store.change(pid, state='rejected')
@@ -820,16 +889,38 @@ async def main():
 
         @bot.on(events.NewMessage(chats=review_id))
         async def on_edit_reply(event):
-            if event.sender_id not in approvers or not event.is_reply:
+            if event.chat_id != review_id or event.sender_id not in approvers or not event.is_reply:
                 return
-            if not event.raw_text or event.raw_text.startswith('/'):
+            if not event.raw_text:
                 return
+            if event.raw_text.startswith('/'):
+                try:
+                    if replace_command(event.raw_text, bot_me.username or '') is None:
+                        return
+                except ValueError as exc:
+                    await event.reply(str(exc))
+                    return
             replied = await event.get_reply_message()
             if not replied or replied.sender_id != bot_me.id:
                 return
             async with decision_lock:
                 post = store.by_preview(replied.id)
+                variant = None
+                if post:
+                    variant = 'ai' if post.get('ai_preview_id') == replied.id else 'original'
+                else:
+                    post = store.by_edit_prompt(replied.id)
+                    if post:
+                        variant = prompt_variant(post, replied.id, event.sender_id)
                 if not post or post['state'] != 'pending':
+                    return
+                if variant is None:
+                    return
+                if post.get('next_chunk', 0):
+                    await event.reply('بخشی از خبر منتشر شده؛ متنش دیگه قابل ویرایش نیست. انتشار همون نسخه رو تکمیل کن.')
+                    return
+                if post.get('edit_sync_variant'):
+                    await event.reply('ویرایش قبلی هنوز با پیش‌نمایش هماهنگ نشده؛ اول دکمه Edit رو بزن تا هماهنگ بشه.')
                     return
                 # Manual Edit is a FULL replacement, never a request to re-run
                 # the AI formatter. Do not reconstruct removed text, source,
@@ -837,32 +928,43 @@ async def main():
                 # Preserve Telegram bold, quotes and links even if copy/paste
                 # stripped entities in the new reply. Never restore deleted text.
                 try:
-                    is_ai = bool(post['ai_preview_id'] and replied.id == post['ai_preview_id'])
-                    old_display = (ai_review_text(post, rules) if is_ai else preview_text(post))
-                    edited = render_preserving_edit(
-                        event.raw_text, old_display, getattr(event.message, 'entities', None))
+                    is_ai = variant == 'ai'
+                    if is_ai and not post.get('ai_candidate_body') and replace_command(event.raw_text, bot_me.username or '') is not None:
+                        await event.reply('این خروجی هوش مصنوعی ناقصه؛ برای قابل انتشار شدن، متن کامل نسخه نهایی رو بفرست.')
+                        return
+                    old_display = full_variant_html(post, variant, rules)
+                    edited = render_review_edit(event.raw_text, old_display,
+                        entities=getattr(event.message, 'entities', None),
+                        bot_username=bot_me.username or '')
+                    candidate = dict(post)
+                    candidate.update(body=edited, body_format='html', ai_review_fallback=0)
+                    # Both variants use bounded previews while the full edited
+                    # text remains in storage for publication and later edits.
+                    display = preview_text(candidate)
+                    id_field, user_field = PROMPT_FIELDS[variant]
+                    changes = {'edit_sync_variant': variant,
+                               id_field: None, user_field: None}
                     if is_ai:
-                        display = edited  # V326: Never inject a review label into the actual post.
+                        changes.update(ai_candidate_body=edited, ai_rejected_preview=display)
                     else:
-                        candidate = dict(post)
-                        candidate.update(body=edited, body_format='html', ai_review_fallback=0)
-                        display = preview_text(candidate)
-                    # Update the chosen preview BEFORE writing SQLite.
+                        changes.update(body=edited, body_format='html', ai_review_fallback=0)
+                    # Save first with a durable marker. Any later Telegram/DB
+                    # failure blocks publishing until on-demand resynchronization.
+                    store.change(post['id'], **changes)
                     try:
-                        await bot.edit_message(review_peer, replied.id, display,
+                        await bot.edit_message(review_peer,
+                                               post['ai_preview_id'] if is_ai else post['preview_id'], display,
                                                buttons=buttons(post['id'], 'ai' if is_ai else 'original'),
                                                parse_mode='html', link_preview=False)
                     except MessageNotModifiedError:
                         pass
-                    if is_ai:
-                        store.change(post['id'], ai_candidate_body=edited,
-                                     ai_rejected_preview=display)
-                    else:
-                        store.change(post['id'], body=edited, body_format='html',
-                                     ai_review_fallback=0)
+                    store.change(post['id'], edit_sync_variant='')
+                except ValueError as exc:
+                    await event.reply(str(exc))
+                    return
                 except Exception:
                     log.exception('Could not apply full replacement for draft #%s', post['id'])
-                    await event.reply('⚠️ Edit failed; previous draft was kept. Please try again.')
+                    await event.reply('⚠️ ویرایش کامل نشد؛ برای بررسی و هماهنگ‌سازی متن ذخیره‌شده، دکمه Edit رو بزن. انتشار تا هماهنگ‌شدن پیش‌نمایش انجام نمی‌شه.')
                     return
                 await event.reply('✅ متن ویرایش شد؛ قالب‌بندی بخش‌های تغییرنکرده حفظ شد. رسانه‌ها هم باقی موندن.')
 

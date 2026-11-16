@@ -148,6 +148,8 @@ class Store:
             next_chunk BIGINT NOT NULL DEFAULT 0,
             UNIQUE(source_id, message_id))''')
         columns = {
+            # NULL means this older draft predates raw-text preservation.
+            'original_body': 'TEXT',
             'body_format': "TEXT NOT NULL DEFAULT 'plain'",
             'media_ids_json': "TEXT NOT NULL DEFAULT '[]'",
             'media_json': "TEXT NOT NULL DEFAULT '[]'",
@@ -165,10 +167,29 @@ class Store:
             'review_cleaned_v328': 'BIGINT NOT NULL DEFAULT 0',
             'ai_candidate_body': "TEXT NOT NULL DEFAULT ''",
             'selected_variant': "TEXT NOT NULL DEFAULT ''",
+            'edit_prompt_id': 'BIGINT',
+            'edit_prompt_user': 'BIGINT',
+            'edit_ai_prompt_id': 'BIGINT',
+            'edit_ai_prompt_user': 'BIGINT',
+            'edit_sync_variant': "TEXT NOT NULL DEFAULT ''",
         }
         for name, declaration in columns.items():
             # Names from hard-coded constants only; safe to interpolate.
             self.db.execute(f'ALTER TABLE posts ADD COLUMN IF NOT EXISTS {name} {declaration}')
+        self.db.execute('''CREATE INDEX IF NOT EXISTS posts_active_state_v338
+            ON posts (state) WHERE state IN
+            ('await_media','await_ai','queued','pending','publishing')''')
+
+    def review_status(self, day):
+        """On-demand local counters only; never contact an AI or Telegram source."""
+        counts = self.db.execute('''SELECT state, count(*) AS n FROM posts
+            WHERE state IN ('await_media','await_ai','queued','pending','publishing')
+            GROUP BY state''').fetchall()
+        settings = self.db.execute('''SELECT key,value FROM runtime_settings
+            WHERE key IN (%s,%s,%s)''',
+            ('gemini_requests:' + day, 'gemini_pause_until', 'groq_pause_until')).fetchall()
+        return {'counts': {r['state']: int(r['n']) for r in counts},
+                'settings': {r['key']: float(r['value']) for r in settings}}
 
     def legacy_review_posts(self, limit=100):
         """Recent existing Telegram previews that need a one-time format repair."""
@@ -256,10 +277,10 @@ class Store:
 
     def enqueue(self, source_id, message_id, name, url, text, *, state, media_ids=None):
         result = self.db.execute('''INSERT INTO posts
-            (source_id,message_id,source_name,source_url,body,body_format,state,media_ids_json)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+            (source_id,message_id,source_name,source_url,body,body_format,state,media_ids_json,original_body)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
             ON CONFLICT(source_id,message_id) DO NOTHING''',
-            (source_id, message_id, name, url, text, 'raw', state, json.dumps(media_ids or [])))
+            (source_id, message_id, name, url, text, 'raw', state, json.dumps(media_ids or []), text))
         return bool(result.rowcount)
 
     def get(self, post_id):
@@ -268,6 +289,11 @@ class Store:
     def by_preview(self, message_id):
         return self.db.execute('SELECT * FROM posts WHERE preview_id=%s OR ai_preview_id=%s',
                                (message_id, message_id)).fetchone()
+
+    def by_edit_prompt(self, message_id):
+        return self.db.execute('''SELECT * FROM posts
+            WHERE state='pending' AND (edit_prompt_id=%s OR edit_ai_prompt_id=%s)''',
+            (message_id, message_id)).fetchone()
 
     def waiting(self, state):
         return self.db.execute('''SELECT id FROM posts WHERE state=%s AND next_retry_at <= %s
@@ -279,7 +305,9 @@ class Store:
                    'album_caption_target_id', 'ai_attempts', 'ai_review_fallback',
                    'ai_rejected_preview', 'ai_rejected_sent', 'ai_preview_id',
                    'ai_candidate_body', 'selected_variant',
-                   'ai_intro_id', 'original_intro_id', 'review_cleaned_v328'}
+                   'ai_intro_id', 'original_intro_id', 'review_cleaned_v328',
+                   'edit_prompt_id', 'edit_prompt_user', 'edit_ai_prompt_id',
+                   'edit_ai_prompt_user', 'edit_sync_variant'}
         if not fields or set(fields) - allowed:
             raise ValueError('Unexpected database update fields')
         keys = list(fields)

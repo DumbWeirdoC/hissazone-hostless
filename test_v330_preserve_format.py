@@ -104,10 +104,10 @@ class PreserveFormatTests(unittest.TestCase):
 
     def test_main_integrates_both_ai_and_original_replies(self):
         main = Path(__file__).with_name('main.py').read_text('utf-8')
-        self.assertIn('old_display = (ai_review_text(post, rules) if is_ai else preview_text(post))', main)
-        self.assertIn('edited = render_preserving_edit(', main)
-        self.assertIn('store.change(post[\'id\'], ai_candidate_body=edited', main)
-        self.assertIn('store.change(post[\'id\'], body=edited', main)
+        self.assertIn('old_display = full_variant_html(post, variant, rules)', main)
+        self.assertIn('edited = render_review_edit(', main)
+        self.assertIn('changes.update(ai_candidate_body=edited', main)
+        self.assertIn('changes.update(body=edited', main)
 
 
 if __name__ == '__main__':
