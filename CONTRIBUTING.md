@@ -8,4 +8,4 @@ HissAZone is an independent, actively iterated project. Issues and review feedba
 - Run `python -m unittest discover -v` and report actual results, including existing failures. Do not conceal failing tests.
 - Do not use live Telegram or AI credentials for automated tests unless the operator explicitly authorizes a separate integration test.
 
-The repository does not currently declare a software license. Public visibility alone does not grant permission to redistribute or modify the code outside rights granted by applicable terms. Contact the maintainer about licensing.
+Project-owned code is distributed under the [MIT License](LICENSE). Retain third-party notices and verify rights for any contributed material.

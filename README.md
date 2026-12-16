@@ -17,6 +17,14 @@
 
 ---
 
+## Public project resources
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE) [![Container distribution](https://github.com/DumbWeirdoC/hissazone-hostless/actions/workflows/container.yml/badge.svg)](https://github.com/DumbWeirdoC/hissazone-hostless/actions/workflows/container.yml)
+
+- [Reproducible offline demonstration](docs/demo.md) — a synthetic Persian-language fixture processed by the real editorial validation and rendering code, without live API calls.
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · [Release history](CHANGELOG.md)
+- [CI builds and downloadable artifacts](https://github.com/DumbWeirdoC/hissazone-hostless/actions/workflows/container.yml)
+
 ## Overview
 
 HissAZone transforms incoming Telegram news messages into structured, publication-ready editorial drafts while keeping the final publication decision in the hands of authorized human editors.
@@ -229,7 +237,7 @@ For an existing deployment, see the [V33.8 upgrade notes](README_UPDATE_V338_FA.
 
 ## Testing and verification
 
-**Validation status:** The repository contains regression tests from multiple development iterations, including V33.9 experimental review-editing tests. Those tests are retained for transparency; the current documented worker is V33.8. A complete green regression run has not yet been established for this snapshot.
+**Validation status:** The repository contains regression tests from multiple development iterations, including V33.9 experimental review-editing tests. Those tests are retained for transparency; the current documented worker is V33.8. The initial GitHub Actions run executed 130 tests: 118 passed, 10 failed and 2 errored. The mismatches are primarily associated with the V33.9 review-editing rollback. The recovery work is isolated on a validation branch until its behavior can be checked; see the linked Actions results. A complete green regression run has not yet been established for this snapshot.
 
 
 Run the repository's automated test suite:
