@@ -67,23 +67,29 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python tools/offline_demo.py
-      - name: Render visual walkthrough
-        shell: bash
-        run: |
-          chrome="$(command -v google-chrome || command -v chromium || true)"
-          if [[ -z "$chrome" ]] || ! command -v ffmpeg >/dev/null; then
-            echo "Browser/video tools unavailable; retaining HTML evidence."
-            exit 0
-          fi
-          for i in 1 2 3; do
-            "$chrome" --headless --no-sandbox --disable-gpu --hide-scrollbars --window-size=1280,720 --screenshot="$PWD/demo-output/frame-$i.png" "file://$PWD/demo-output/frame-$i.html"
-          done
-          cd demo-output
-          printf "file 'frame-1.png'\nduration 4\nfile 'frame-2.png'\nduration 4\nfile 'frame-3.png'\nduration 4\nfile 'frame-3.png'\n" > frames.txt
-          ffmpeg -y -f concat -safe 0 -i frames.txt -vf "fps=25,format=yuv420p" -c:v libx264 -movflags +faststart -t 12 walkthrough.mp4
+      - name: Install isolated demo rendering dependencies
+        run: python -m pip install pillow imageio-ffmpeg matplotlib arabic-reshaper python-bidi
+      - name: Render reproducible MP4 walkthrough
+        run: python tools/render_demo_video.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: editorial-demo
           path: demo-output/
           retention-days: 30
+  release-demo:
+    if: github.ref == 'refs/heads/main'
+    needs: demo
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: editorial-demo
+          path: demo-output
+      - name: Attach verified demo assets to existing release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/publish_demo_assets.py

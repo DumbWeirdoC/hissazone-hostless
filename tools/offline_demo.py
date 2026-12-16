@@ -1,6 +1,7 @@
 """Reproducible, credential-free demonstration of actual editorial rendering."""
 import html
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -24,6 +25,7 @@ assert rendered and "<b>" in rendered and "https://t.me/HissAZone" in rendered
 (OUT / "rendered-draft.html").write_text(rendered, encoding="utf-8")
 (OUT / "evidence.json").write_text(json.dumps({
     "fixture": "synthetic", "provider_response": "hand-authored",
+    "source_revision": os.getenv("GITHUB_SHA", "local"),
     "input": news, "structured_response": data, "rendered_html": rendered,
     "live_api_calls": 0, "published": False
 }, ensure_ascii=False, indent=2), encoding="utf-8")
