@@ -167,6 +167,11 @@ class Store:
             'review_cleaned_v328': 'BIGINT NOT NULL DEFAULT 0',
             'ai_candidate_body': "TEXT NOT NULL DEFAULT ''",
             'selected_variant': "TEXT NOT NULL DEFAULT ''",
+            'edit_prompt_id': 'BIGINT',
+            'edit_prompt_user': 'BIGINT',
+            'edit_ai_prompt_id': 'BIGINT',
+            'edit_ai_prompt_user': 'BIGINT',
+            'edit_sync_variant': "TEXT NOT NULL DEFAULT ''",
         }
         for name, declaration in columns.items():
             # Names from hard-coded constants only; safe to interpolate.
@@ -285,6 +290,11 @@ class Store:
         return self.db.execute('SELECT * FROM posts WHERE preview_id=%s OR ai_preview_id=%s',
                                (message_id, message_id)).fetchone()
 
+    def by_edit_prompt(self, message_id):
+        return self.db.execute('''SELECT * FROM posts
+            WHERE state='pending' AND (edit_prompt_id=%s OR edit_ai_prompt_id=%s)''',
+            (message_id, message_id)).fetchone()
+
     def waiting(self, state):
         return self.db.execute('''SELECT id FROM posts WHERE state=%s AND next_retry_at <= %s
                                   ORDER BY id LIMIT 10''', (state, time.time())).fetchall()
@@ -295,7 +305,9 @@ class Store:
                    'album_caption_target_id', 'ai_attempts', 'ai_review_fallback',
                    'ai_rejected_preview', 'ai_rejected_sent', 'ai_preview_id',
                    'ai_candidate_body', 'selected_variant',
-                   'ai_intro_id', 'original_intro_id', 'review_cleaned_v328'}
+                   'ai_intro_id', 'original_intro_id', 'review_cleaned_v328',
+                   'edit_prompt_id', 'edit_prompt_user', 'edit_ai_prompt_id',
+                   'edit_ai_prompt_user', 'edit_sync_variant'}
         if not fields or set(fields) - allowed:
             raise ValueError('Unexpected database update fields')
         keys = list(fields)
