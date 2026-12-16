@@ -1,12 +1,21 @@
-# HissAZone — AI-Assisted Newsroom Infrastructure
+<div align="center">
+
+<img src="docs/assets/hissazone-banner.svg" alt="HissAZone — AI-assisted newsroom infrastructure" width="100%">
+
+[![GitHub release](https://img.shields.io/github/v/release/DumbWeirdoC/hissazone-hostless?style=flat-square&color=6657d9)](https://github.com/DumbWeirdoC/hissazone-hostless/releases)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Telegram](https://img.shields.io/badge/Telegram-26A5E4?style=flat-square&logo=telegram&logoColor=white)
+![Editorial control](https://img.shields.io/badge/Editorial-Human--in--the--loop-16803C?style=flat-square)
+![AI](https://img.shields.io/badge/AI-Gemini%20%2B%20Groq-8B5CF6?style=flat-square)
 
 **A lightweight, human-supervised editorial automation system for Persian-language Telegram news publishing.**
 
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Persistent%20State-4169E1?logo=postgresql&logoColor=white)
-![Telegram](https://img.shields.io/badge/Telegram-MTProto%20%2B%20Bot%20API-26A5E4?logo=telegram&logoColor=white)
-![Release](https://img.shields.io/badge/Editorial%20release-V33.8-555555)
-![Workflow](https://img.shields.io/badge/Publishing-Human%20Approved-16803C)
+[Architecture](#system-architecture) · [Capabilities](#core-capabilities) · [Quick start](#getting-started) · [Container build](packaging/README.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/DumbWeirdoC/hissazone-hostless/releases)
+
+</div>
+
+---
 
 ## Overview
 
@@ -220,6 +229,9 @@ For an existing deployment, see the [V33.8 upgrade notes](README_UPDATE_V338_FA.
 
 ## Testing and verification
 
+**Validation status:** The repository contains regression tests from multiple development iterations, including V33.9 experimental review-editing tests. Those tests are retained for transparency; the current documented worker is V33.8. A complete green regression run has not yet been established for this snapshot.
+
+
 Run the repository's automated test suite:
 
 ```bash
@@ -249,6 +261,9 @@ Future work could extend the existing architecture with:
 These are prospective development directions, not features claimed to be already implemented.
 
 ## Project status
+
+The public repository includes optional container packaging instructions and a documented release snapshot. The existing Hostless worker entry point is unchanged. See [release notes](CHANGELOG.md), [security guidance](SECURITY.md) and [contribution guidance](CONTRIBUTING.md).
+
 
 HissAZone is an actively iterated independent software project. The documented editorial release is **V33.8**. Its purpose is to explore practical, resource-conscious AI integration in a real editorial workflow: structured generation, deterministic verification, persistent state, explicit human authorization and operational resilience.
 
