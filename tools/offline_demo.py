@@ -20,7 +20,7 @@ data.update(headline="افتتاح یه کتابخونه تازه توی تبر�
 response = {"response": json.dumps(data, ensure_ascii=False), "done_reason": "stop"}
 result = editorial.decode_result(response, news)
 rendered = router.render_news(result, load_rules(ROOT / "rules.json"))
-assert rendered and "<b>" in rendered and "HissaZone" in rendered
+assert rendered and "<b>" in rendered and "https://t.me/HissAZone" in rendered
 (OUT / "rendered-draft.html").write_text(rendered, encoding="utf-8")
 (OUT / "evidence.json").write_text(json.dumps({
     "fixture": "synthetic", "provider_response": "hand-authored",

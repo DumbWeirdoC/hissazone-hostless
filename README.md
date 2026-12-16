@@ -19,6 +19,8 @@
 
 ## Public project resources
 
+The versioned [container build](https://github.com/DumbWeirdoC/hissazone-hostless/actions/runs/49936126428) successfully built, passed import smoke tests and pushed the image `ghcr.io/dumbweirdoc/hissazone-worker:snapshot-38242622425d`. The same run provides a checksummed container archive.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE) [![Container distribution](https://github.com/DumbWeirdoC/hissazone-hostless/actions/workflows/container.yml/badge.svg)](https://github.com/DumbWeirdoC/hissazone-hostless/actions/workflows/container.yml)
 
 - [Reproducible offline demonstration](docs/demo.md) — a synthetic Persian-language fixture processed by the real editorial validation and rendering code, without live API calls.
@@ -237,7 +239,7 @@ For an existing deployment, see the [V33.8 upgrade notes](README_UPDATE_V338_FA.
 
 ## Testing and verification
 
-**Validation status:** The repository contains regression tests from multiple development iterations, including V33.9 experimental review-editing tests. Those tests are retained for transparency; the current documented worker is V33.8. The initial GitHub Actions run executed 130 tests: 118 passed, 10 failed and 2 errored. The mismatches are primarily associated with the V33.9 review-editing rollback. The recovery work is isolated on a validation branch until its behavior can be checked; see the linked Actions results. A complete green regression run has not yet been established for this snapshot.
+**Validation status:** The repository contains regression tests from multiple development iterations, including V33.9 experimental review-editing tests. Those tests are retained for transparency; the current documented worker is V33.8. The initial GitHub Actions run executed 130 tests: 118 passed, 10 failed and 2 errored. The mismatches are primarily associated with the V33.9 review-editing rollback. The review-recovery candidate passed all 130 tests in [this actual CI run](https://github.com/DumbWeirdoC/hissazone-hostless/actions/runs/49936138343) (offline). The active V33.8 worker remains unchanged pending a staging integration check; the green candidate does not certify the V33.8 snapshot.
 
 
 Run the repository's automated test suite:
